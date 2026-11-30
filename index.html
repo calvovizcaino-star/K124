@@ -1169,6 +1169,21 @@ function leerMargenCarburante(texto,fechaParte){
 }
 function leerTablaTienda(texto,fechaParte){
  const lineas=texto.replace(/\r/g,"").split("\n");
+ const nuevo=lineas.findIndex(l=>/^\s*D[ií]a\s+Efectivo\s+Tarjeta\s+Total\s*$/i.test(l));
+ if(nuevo>=0&&fechaParte){
+  const filas=[];
+  for(let i=nuevo+1;i<lineas.length;i++){
+   const l=lineas[i].trim();if(!l)continue;
+   const m=l.match(/^(\d{1,2})\s+[A-Za-zÁÉÍÓÚáéíóúñÑ]\s+(-?[\d.,]+)\s+(-?[\d.,]+)\s+(-?[\d.,]+)$/);
+   if(!m)break;
+   const dia=Number(m[1]),efectivo=parseIntES(m[2]),tarjeta=parseIntES(m[3]),total=parseIntES(m[4]);
+   if(dia<1||dia>31||dia>fechaParte.dia||![efectivo,tarjeta,total].every(Number.isFinite)||Math.abs(efectivo+tarjeta-total)>0.011)continue;
+   filas.push({dia,tienda:total,efectivo,tarjeta,total});
+  }
+  if(!filas.length)return null;
+  const {anio,mes}=fechaParte;
+  return {key:anio+"-"+String(mes).padStart(2,"0"),anio,mes,filas,resumen:null,formatoNuevo:true};
+ }
  const inicio=lineas.findIndex(l=>/^\s*Dia\s+Tienda\b/i.test(l));
  if(inicio<0)return null;
  const filas=[];
@@ -1629,7 +1644,7 @@ function leerLecturasTanques(texto,fecha){
  for(let i=inicio+1;i<lineas.length;i++){
   const l=lineas[i].trim();
   if(/^Stock\s+minimo/i.test(l))break;
-  const m=l.match(/^T([1-6])\s+(\d+)\s+(\d+)\s+(\d+)\s+(.+)$/i);
+  const m=l.match(/^T([1-6])\s+(\d+)\s+(\d+)\s+(-?\d+)\s+(.+)$/i);
   if(!m)continue;
   const n=Number(m[1]);
   encontrados[n-1]={tanque:n,anterior:Number(m[2]),actual:Number(m[3]),diferencia:Number(m[4]),producto:m[5].trim()};
@@ -1639,7 +1654,7 @@ function leerLecturasTanques(texto,fecha){
 
 function leerVentaDia(texto){
  const lineas=texto.replace(/\r/g,"").split("\n");
- const inicio=lineas.findIndex(l=>/Pro\s+St\.Mi\.\s+Stock\s+Compras\s+Venta/i.test(l));
+ const inicio=lineas.findIndex(l=>/Pro\s+(?:St\.Mi\.\s+)?Stock\s+Compras\s+Venta/i.test(l));
  if(inicio<0)throw new Error("No encuentro el bloque de ventas del día en el archivo.");
  const v={};let total=null,fin=false;
  for(let i=inicio+1;i<lineas.length;i++){
@@ -1940,7 +1955,15 @@ $("procesar").addEventListener("click",async()=>{
   if(margen!==null&&!Object.prototype.hasOwnProperty.call(correccionesMargen,keyDia)){margenesDiarios[keyDia]=margen;guardarMargenesDiarios();}
   else if(Object.prototype.hasOwnProperty.call(correccionesMargen,keyDia)){margenesDiarios[keyDia]=Number(correccionesMargen[keyDia]);guardarMargenesDiarios();}
   const tienda=leerTablaTienda(texto,fechaParte);
-  if(tienda){ventasTienda[tienda.key]=tienda;guardarVentasTienda();}
+  if(tienda){
+   if(tienda.formatoNuevo){
+    const prev=ventasTienda[tienda.key];
+    const filas=new Map((prev?.filas||[]).map(f=>[Number(f.dia),f]));
+    for(const f of tienda.filas)filas.set(f.dia,f);
+    tienda.filas=[...filas.values()].sort((a,b)=>a.dia-b.dia);
+   }
+   ventasTienda[tienda.key]=tienda;guardarVentasTienda();
+  }
   const anual=leerResumenAnual(texto,fechaParte.anio);
   if(anual){
    resumenesAnuales[String(fechaParte.anio)]=anual;
