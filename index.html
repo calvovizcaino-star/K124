@@ -1878,6 +1878,7 @@ $("procesar").addEventListener("click",async()=>{
   const sondasDiaAnterior=sondasActuales?JSON.parse(JSON.stringify(sondasActuales)):null;
   const tanquesCorregidosAyer=[];
   let lecturasCalculo=lecturas;
+  const formatoNuevo=/^\s*Pro\s+Stock\s+Compras\s+Venta\b/im.test(texto);
   if(lecturas&&sondasDiaAnterior&&sondasDiaAnterior[0]?.fecha){
    const p=sondasDiaAnterior[0].fecha.split("/");
    if(p.length===3){
@@ -1885,7 +1886,7 @@ $("procesar").addEventListener("click",async()=>{
     const fechaActual=new Date(fechaParte.anio,fechaParte.mes-1,fechaParte.dia);
     const diferenciaDias=Math.round((fechaActual-fechaAnterior)/86400000);
     if(diferenciaDias===0){
-     lecturasCalculo=aplicarSondasFijadas(lecturas).map((t,i)=>({...t,anterior:sondasDiaAnterior[i]?.anterior??t.anterior}));
+     lecturasCalculo=aplicarSondasFijadas(lecturas).map((t,i)=>({...t,anterior:formatoNuevo?t.anterior:(sondasDiaAnterior[i]?.anterior??t.anterior)}));
     }else if(diferenciaDias===1){
      lecturasCalculo=lecturas.map((t,i)=>{
       const valorGuardado=valoresSondasFijadas[i];
