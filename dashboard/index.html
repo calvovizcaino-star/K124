@@ -170,7 +170,7 @@ header.k124-header:after{content:""!important;position:absolute!important;z-inde
  <button class="tab" data-pane="store">Ventas tienda</button>
 </nav>
 <section id="pane-daily" class="pane active"><iframe id="dailyFrame" src="../index.html?v=faa4442" title="Parte diario K124" loading="lazy"></iframe></section>
-<section id="pane-control" class="pane"><iframe id="controlFrame" src="../control-tienda/" title="Control de tienda K124" loading="lazy"></iframe></section>
+<section id="pane-control" class="pane"><iframe id="controlFrame" src="../control-tienda/?v=606b43492" title="Control de tienda K124" loading="lazy"></iframe></section>
 <section id="pane-logista" class="pane"><iframe id="logistaFrame" src="../logista/" title="LOGISTA K124" loading="lazy"></iframe></section>
 <section id="pane-fuelhistory" class="pane"><iframe id="fuelHistoryFrame" src="https://calvovizcaino-star.github.io/Historico-Ventas-K124/" title="Histórico de ventas de carburante K124" loading="lazy"></iframe></section>
 <main class="pane" id="pane-parts">
@@ -228,7 +228,7 @@ header.k124-header:after{content:""!important;position:absolute!important;z-inde
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const URL="https://nkbmgtffoxwyfbeznver.supabase.co";
 const KEY="sb_publishable_8uTKDFTAGjEDxghIYDG5ng_OT8L26R_";
-const db=createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+const db=createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
 const euro=n=>Number(n||0).toLocaleString("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 const num=n=>Number(n||0).toLocaleString("es-ES",{maximumFractionDigits:0});
