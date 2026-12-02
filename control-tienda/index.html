@@ -193,7 +193,9 @@ header.top.k124-header .menu-panel{position:absolute!important;z-index:10003!imp
 <section id="informes" class="view hidden"><div class="card section"><div class="head"><h3>Informes de tienda</h3><span>Exportación y consulta</span></div><p class="muted">Genera un informe imprimible que puedes guardar como PDF o exporta los datos a Excel.</p><div class="actions"><button class="btn" id="reportPdf">Generar informe PDF</button><button class="btn alt" id="reportCsv">Exportar comparativa a Excel</button><button class="btn alt" id="allYearsCsv">Exportar histórico completo</button></div><div class="note">El informe se abre en una ventana de impresión. En iPhone puedes usar Compartir → Imprimir o Guardar en Archivos como PDF.</div></div><div class="card section"><div class="head"><h3>Contenido del informe</h3><span id="reportCaption"></span></div><div id="reportPreview" class="tablebox"></div></div></section>
 <section id="copias" class="view hidden"><div class="card section"><div class="head"><h3>Copias de seguridad</h3><span>Recomendado</span></div><p class="muted">Exporta todos los años a un archivo para conservar una copia o recuperarla en otro navegador.</p><div class="actions"><button class="btn" id="backup">Exportar copia</button><button class="btn alt" id="restoreBtn">Restaurar copia</button><input id="restore" type="file" accept=".json" class="hidden"></div></div><div class="card section"><div class="head"><h3>Datos guardados</h3><span id="storage"></span></div><p class="small" id="yearsInfo"></p></div></section>
 </main><div class="toast" id="toast"></div><footer class="bottom"><span><b>K124 SL</b> · CONTROL DE TIENDA</span><span>Versión inicial · Sincronización automática</span></footer>
+<dialog id="storeLogin" style="border:0;border-radius:16px;padding:24px;max-width:90vw"><form id="storeLoginForm"><h2>Acceso K124</h2><p><label>Correo <input name="email" type="email" required autocomplete="username"></label></p><p><label>Contraseña <input name="password" type="password" required autocomplete="current-password"></label></p><p id="storeLoginError"></p><button type="button" onclick="this.closest('dialog').close()">Cancelar</button> <button type="submit">Entrar</button></form></dialog>
 <script>
+document.getElementById('storeLoginForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;try{const client=await authClient;const {error}=await client.auth.signInWithPassword({email:f.elements.email.value,password:f.elements.password.value});if(error)throw error;f.reset();document.getElementById('storeLogin').close();syncNow();}catch(err){document.getElementById('storeLoginError').textContent=err.message;}});
 const M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const SEED={"2018":[5349.69,5187.38,10140.26,8269.87,9203.25,11213.42,15198.47,17144.85,10298.54,8587.91,6180.43,7631.67],"2019":[5307.03,7132.39,8361.97,9134.93,9767.11,12631.38,17107.09,18618.09,10993.94,9984.92,7041.98,8119.65],"2020":[5685.47,7362.51,3915.08,675.48,1168.87,4037.39,9827.63,8534.65,4489.63,3545.8,2220.55,3008.06],"2021":[1604.22,1749.74,2106.07,2068.45,4009.44,6368.6,10888.52,14981.14,7253.39,7301.07,4797.35,8048.08],"2022":[5553.68,5244.28,5393.89,8135.21,7028.78,8956.21,12238.17,12873.23,7689.75,4481.9,7482.73,7307.24],"2023":[5324.06,6872.64,14222.98,17102.3,12166.87,18418.1,25123.05,21996.14,12910.86,11771.08,9021.09,12328.31],"2024":[8468.69,7496.19,15748.48,10912.91,13346.26,15671.44,22414.81,22982.58,13259.35,10588.92,10235.4,12038.08],"2025":[8571.38,9064.22,11530.9,14962.47,14031.88,19618.88,24520.44,25293.4,14535.32,14110.67,11852.13,14286.17],"2026":[10252.61,9519.29,13684.85,14986.87,12701.29,15212.99,20590.98,25520.85,15586.84,14222.33,1265.2,null]};
 const KEY='k124_tienda_data_v1';
@@ -223,7 +225,12 @@ async function cloudHeaders(extra={}){
  authClient??=import('https://esm.sh/@supabase/supabase-js@2').then(({createClient})=>createClient(CLOUD_BASE.replace('/rest/v1',''),CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true}}));
  const client=await authClient;
  const {data:{session}}=await client.auth.getSession();
- if(!session)throw new Error('Inicia sesión en K124 para sincronizar');
+ if(!session){
+  syncLabel('Sin sesión · pulsa aquí para acceder a K124');
+  const el=document.getElementById('syncStatus');
+  if(el){el.style.cursor='pointer';el.onclick=()=>document.getElementById('storeLogin').showModal();}
+  throw new Error('Inicia sesión en K124 para sincronizar');
+ }
  return {apikey:CLOUD_KEY,Authorization:'Bearer '+session.access_token,...extra};
 }
 async function mergeParts(snapshot){
