@@ -218,20 +218,50 @@ function mergeData(base,local,cloud){
  for(const key of new Set([...Object.keys(bd),...Object.keys(ld)]))if(ld[key]!==bd[key]&&ld[key])out._updatedDates[key]=ld[key];
  return out;
 }
-function cloudHeaders(extra={}){return {apikey:CLOUD_KEY,Authorization:'Bearer '+CLOUD_KEY,...extra};}
+let authClient;
+async function cloudHeaders(extra={}){
+ authClient??=import('https://esm.sh/@supabase/supabase-js@2').then(({createClient})=>createClient(CLOUD_BASE.replace('/rest/v1',''),CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true}}));
+ const client=await authClient;
+ const {data:{session}}=await client.auth.getSession();
+ if(!session)throw new Error('Inicia sesión en K124 para sincronizar');
+ return {apikey:CLOUD_KEY,Authorization:'Bearer '+session.access_token,...extra};
+}
+async function mergeParts(snapshot){
+ const r=await fetch(CLOUD_BASE+'/k124_datos?id=eq.principal&select=datos',{headers:await cloudHeaders(),cache:'no-store'});
+ if(!r.ok)throw new Error('No se pudieron consultar los partes');
+ const rows=await r.json();if(rows.length!==1)throw new Error('Parte diario no disponible');
+ let parts=rows[0].datos.k124_ventas_tienda_v1;
+ if(typeof parts==='string')parts=JSON.parse(parts);
+ const out=JSON.parse(JSON.stringify(snapshot));out._updatedDates??={};
+ for(const [key,month] of Object.entries(parts||{})){
+  if(!/^\d{4}-\d{2}$/.test(key)||key<'2026-12'||!Array.isArray(month.filas))continue;
+  const y=key.slice(0,4),i=Number(key.slice(5))-1;if(i<0||i>11)continue;
+  out[y]??=Array(12).fill(null);
+  const base=out[y][i],cutoff=out._updatedDates[key];
+  if(base!=null&&!cutoff)continue;
+  const days=new Map();
+  for(const f of month.filas){const d=Number(f.dia),v=Number(f.total??f.tienda);if(Number.isInteger(d)&&d>=1&&d<=new Date(Number(y),i+1,0).getDate()&&Number.isFinite(v))days.set(key+'-'+String(d).padStart(2,'0'),v);}
+  const added=[...days].filter(([d])=>base==null||d>cutoff);
+  if(!added.length)continue;
+  out[y][i]=Math.round(((base??0)+added.reduce((a,[,v])=>a+v,0))*100)/100;
+  out._updatedDates[key]=added.map(([d])=>d).sort().at(-1);
+ }
+ return out;
+}
 async function cloudRead(){
- const r=await fetch(CLOUD_BASE+'/k124_datos?id=eq.'+CLOUD_ID+'&select=id,datos,updated_at',{headers:cloudHeaders()});
+ const r=await fetch(CLOUD_BASE+'/k124_datos?id=eq.'+CLOUD_ID+'&select=id,datos,updated_at',{headers:await cloudHeaders()});
  if(!r.ok)throw new Error('Consulta nube HTTP '+r.status);
  const rows=await r.json();return rows[0]||null;
 }
 async function cloudCreate(snapshot){
- const r=await fetch(CLOUD_BASE+'/k124_datos',{method:'POST',headers:cloudHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({id:CLOUD_ID,datos:snapshot,updated_at:new Date().toISOString()})});
+ const r=await fetch(CLOUD_BASE+'/k124_datos',{method:'POST',headers:await cloudHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({id:CLOUD_ID,datos:snapshot,updated_at:new Date().toISOString()})});
  if(!r.ok){const detail=await r.text();throw new Error('No se pudo inicializar la nube (HTTP '+r.status+'): '+detail.slice(0,220));}
  const rows=await r.json();return rows[0]||{datos:snapshot};
 }
 async function cloudWrite(snapshot){
- const r=await fetch(CLOUD_BASE+'/k124_datos?id=eq.'+CLOUD_ID,{method:'PATCH',headers:cloudHeaders({'Content-Type':'application/json',Prefer:'return=minimal'}),body:JSON.stringify({datos:snapshot,updated_at:new Date().toISOString()})});
+ const r=await fetch(CLOUD_BASE+'/k124_datos?id=eq.'+CLOUD_ID,{method:'PATCH',headers:await cloudHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({datos:snapshot,updated_at:new Date().toISOString()})});
  if(!r.ok)throw new Error('No se pudo sincronizar (HTTP '+r.status+').');
+ const rows=await r.json();if(rows.length!==1||!validData(rows[0].datos))throw new Error('Guardado no confirmado');
 }
 function saveLocal(){localStorage.setItem(KEY,JSON.stringify(data));}
 async function syncNow(){
@@ -240,7 +270,7 @@ async function syncNow(){
  try{
   let row=await cloudRead();
   const pending=localStorage.getItem(PENDING_KEY)==='1';
-  if(!row){
+  if(!row){throw new Error('Histórico no accesible');
    const initial=pending?data:SEED;
    row=await cloudCreate(initial);
    data=JSON.parse(JSON.stringify(initial));
@@ -252,11 +282,12 @@ async function syncNow(){
    syncLabel('Sincronizado · nube activa');
    return;
   }
-  const remote=validData(row.datos)?row.datos:null;
+  const remote=validData(row.datos)?await mergeParts(row.datos):null;
   if(!remote)throw new Error('Los datos de la nube no tienen el formato esperado.');
   if(pending){
    const base=cloudBase||JSON.parse(localStorage.getItem(BASE_KEY)||'null')||SEED;
    const merged=mergeData(base,data,remote);
+   for(const [key,stamp] of Object.entries(remote._updatedDates||{})){const localStamp=data._updatedDates?.[key];if(!localStamp||localStamp<=stamp){const y=key.slice(0,4),i=Number(key.slice(5))-1;if(merged[y]&&remote[y])merged[y][i]=remote[y][i];merged._updatedDates[key]=stamp;}}
    await cloudWrite(merged);
    data=merged;saveLocal();cloudBase=JSON.parse(JSON.stringify(merged));
    localStorage.setItem(BASE_KEY,JSON.stringify(cloudBase));
