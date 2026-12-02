@@ -202,8 +202,8 @@ const KEY='k124_tienda_data_v1';
 const CLOUD_BASE='https://nkbmgtffoxwyfbeznver.supabase.co/rest/v1';
 const CLOUD_KEY='sb_publishable_8uTKDFTAGjEDxghIYDG5ng_OT8L26R_';
 const CLOUD_ID='control_tienda';
-const PENDING_KEY='k124_tienda_pending_v1';
-const BASE_KEY='k124_tienda_cloud_base_v1';
+const PENDING_KEY='k124_tienda_pending_v2';
+const BASE_KEY='k124_tienda_cloud_base_v2';
 let data=read(), cloudBase=null, cloudBusy=false, syncTimer=null;
 function syncLabel(message){const el=document.getElementById('syncStatus');if(el)el.textContent=message;}
 function validData(x){return !!x&&typeof x==='object'&&Object.keys(x).some(y=>/^20\d{2}$/.test(y))&&Object.keys(x).filter(y=>/^20\d{2}$/.test(y)).every(y=>Array.isArray(x[y])&&x[y].length===12&&x[y].every(v=>v===null||(typeof v==='number'&&Number.isFinite(v))))&&(x._updatedDates==null||typeof x._updatedDates==='object');}
@@ -220,12 +220,13 @@ function mergeData(base,local,cloud){
  for(const key of new Set([...Object.keys(bd),...Object.keys(ld)]))if(ld[key]!==bd[key]&&ld[key])out._updatedDates[key]=ld[key];
  return out;
 }
-let authClient;
+let authClient, loginPrompted=false;
 async function cloudHeaders(extra={}){
  authClient??=import('https://esm.sh/@supabase/supabase-js@2').then(({createClient})=>createClient(CLOUD_BASE.replace('/rest/v1',''),CLOUD_KEY,{auth:{persistSession:true,autoRefreshToken:true}}));
  const client=await authClient;
  const {data:{session}}=await client.auth.getSession();
  if(!session){
+  if(!loginPrompted){loginPrompted=true;const d=document.getElementById('storeLogin');if(d&&!d.open)d.showModal();}
   syncLabel('Sin sesión · pulsa aquí para acceder a K124');
   const el=document.getElementById('syncStatus');
   if(el){el.style.cursor='pointer';el.onclick=()=>document.getElementById('storeLogin').showModal();}
@@ -256,7 +257,7 @@ async function mergeParts(snapshot){
  return out;
 }
 async function cloudRead(){
- const r=await fetch(CLOUD_BASE+'/k124_datos?id=eq.'+CLOUD_ID+'&select=id,datos,updated_at',{headers:await cloudHeaders()});
+ const r=await fetch(CLOUD_BASE+'/k124_datos?id=eq.'+CLOUD_ID+'&select=id,datos,updated_at',{headers:await cloudHeaders(),cache:'no-store'});
  if(!r.ok)throw new Error('Consulta nube HTTP '+r.status);
  const rows=await r.json();return rows[0]||null;
 }
@@ -323,7 +324,7 @@ window.addEventListener('online',()=>{syncLabel('Conexión recuperada · sincron
 window.addEventListener('offline',()=>syncLabel('Sin conexión · cambios guardados'));
 
 function read(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Object.keys(x).length){let migrated=false;for(const y of Object.keys(SEED)){const saved=x[y],original=SEED[y];if(!Array.isArray(saved)||saved.length!==12)continue;const shifted=original.slice(1).concat([null]);const matchesShift= saved.every((v,i)=>v===shifted[i]||(v!=null&&shifted[i]!=null&&Math.abs(Number(v)-Number(shifted[i]))<0.005));if(matchesShift){x[y]=original.slice();migrated=true;}}if(migrated)localStorage.setItem(KEY,JSON.stringify(x));return x;}}catch(e){}localStorage.setItem(KEY,JSON.stringify(SEED));return JSON.parse(JSON.stringify(SEED))}
-function save(){saveLocal();localStorage.setItem(PENDING_KEY,'1');render();syncNow();}
+function save(){if(!cloudBase){toast('Conecta con la nube antes de guardar.');return;}saveLocal();localStorage.setItem(PENDING_KEY,'1');render();syncNow();}
 function yrs(){return Object.keys(data).filter(y=>/^20\d{2}$/.test(y)).map(Number).sort((a,b)=>a-b)}
 function sum(a){return (a||[]).reduce((s,v)=>s+(typeof v==='number'?v:0),0)}
 function count(a){return (a||[]).filter(v=>typeof v==='number').length}
