@@ -202,8 +202,8 @@ const KEY='k124_tienda_data_v1';
 const CLOUD_BASE='https://nkbmgtffoxwyfbeznver.supabase.co/rest/v1';
 const CLOUD_KEY='sb_publishable_8uTKDFTAGjEDxghIYDG5ng_OT8L26R_';
 const CLOUD_ID='control_tienda';
-const PENDING_KEY='k124_tienda_pending_v3';
-const BASE_KEY='k124_tienda_cloud_base_v3';
+const PENDING_KEY='k124_tienda_pending_v4';
+const BASE_KEY='k124_tienda_cloud_base_v4';
 let data=read(), cloudBase=null, cloudBusy=false, syncTimer=null;
 function syncLabel(message){const el=document.getElementById('syncStatus');if(el)el.textContent=message;}
 function validData(x){return !!x&&typeof x==='object'&&Object.keys(x).some(y=>/^20\d{2}$/.test(y))&&Object.keys(x).filter(y=>/^20\d{2}$/.test(y)).every(y=>Array.isArray(x[y])&&x[y].length===12&&x[y].every(v=>v===null||(typeof v==='number'&&Number.isFinite(v))))&&(x._updatedDates==null||typeof x._updatedDates==='object');}
@@ -245,10 +245,10 @@ async function cloudCreate(snapshot){
  if(!r.ok){const detail=await r.text();throw new Error('No se pudo inicializar la nube (HTTP '+r.status+'): '+detail.slice(0,220));}
  const rows=await r.json();return rows[0]||{datos:snapshot};
 }
-async function cloudWrite(snapshot){
- const r=await fetch(CLOUD_BASE+'/k124_datos?id=eq.'+CLOUD_ID,{method:'PATCH',headers:await cloudHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({datos:snapshot,updated_at:new Date().toISOString()})});
+async function cloudWrite(snapshot,version){
+ const r=await fetch(CLOUD_BASE+'/k124_datos?id=eq.'+CLOUD_ID+'&updated_at=eq.'+encodeURIComponent(version),{method:'PATCH',headers:await cloudHeaders({'Content-Type':'application/json',Prefer:'return=representation'}),body:JSON.stringify({datos:snapshot,updated_at:new Date().toISOString()})});
  if(!r.ok)throw new Error('No se pudo sincronizar (HTTP '+r.status+').');
- const rows=await r.json();if(rows.length!==1||!validData(rows[0].datos))throw new Error('Guardado no confirmado');
+ const rows=await r.json();if(rows.length!==1||!validData(rows[0].datos)||!same(rows[0].datos['2026'],snapshot['2026']))throw new Error('Guardado no confirmado');
 }
 function saveLocal(){localStorage.setItem(KEY,JSON.stringify(data));}
 async function syncNow(){
@@ -272,10 +272,12 @@ async function syncNow(){
   const remote=validData(row.datos)?row.datos:null;
   if(!remote)throw new Error('Los datos de la nube no tienen el formato esperado.');
   if(pending){
-   const base=cloudBase||JSON.parse(localStorage.getItem(BASE_KEY)||'null')||SEED;
+   const base=cloudBase||JSON.parse(localStorage.getItem(BASE_KEY)||'null');
+   if(!base)throw new Error('Cambios locales sin base confirmada; no se enviarán.');
    const merged=mergeData(base,data,remote);
+   for(const y of Object.keys(remote).filter(k=>/^20\d{2}$/.test(k))){for(let i=0;i<12;i++){if(!Object.is(base[y]?.[i],remote[y]?.[i])){merged[y][i]=remote[y][i];const k=y+'-'+String(i+1).padStart(2,'0');if(remote._updatedDates?.[k])merged._updatedDates[k]=remote._updatedDates[k];}}}
    for(const [key,stamp] of Object.entries(remote._updatedDates||{})){const localStamp=data._updatedDates?.[key];if(!localStamp||localStamp<stamp){const y=key.slice(0,4),i=Number(key.slice(5))-1;if(merged[y]&&remote[y])merged[y][i]=remote[y][i];merged._updatedDates[key]=stamp;}}
-   await cloudWrite(merged);
+   await cloudWrite(merged,row.updated_at);
    data=merged;saveLocal();cloudBase=JSON.parse(JSON.stringify(merged));
    localStorage.setItem(BASE_KEY,JSON.stringify(cloudBase));
    localStorage.removeItem(PENDING_KEY);
@@ -303,7 +305,7 @@ window.addEventListener('online',()=>{syncLabel('Conexión recuperada · sincron
 window.addEventListener('offline',()=>syncLabel('Sin conexión · cambios guardados'));
 
 function read(){try{let x=JSON.parse(localStorage.getItem(KEY));if(x&&Object.keys(x).length){let migrated=false;for(const y of Object.keys(SEED)){const saved=x[y],original=SEED[y];if(!Array.isArray(saved)||saved.length!==12)continue;const shifted=original.slice(1).concat([null]);const matchesShift= saved.every((v,i)=>v===shifted[i]||(v!=null&&shifted[i]!=null&&Math.abs(Number(v)-Number(shifted[i]))<0.005));if(matchesShift){x[y]=original.slice();migrated=true;}}if(migrated)localStorage.setItem(KEY,JSON.stringify(x));return x;}}catch(e){}localStorage.setItem(KEY,JSON.stringify(SEED));return JSON.parse(JSON.stringify(SEED))}
-function save(){if(!cloudBase){toast('Conecta con la nube antes de guardar.');return;}saveLocal();localStorage.setItem(PENDING_KEY,'1');render();syncNow();}
+function save(){if(!cloudBase||cloudBusy){toast('Conecta con la nube antes de guardar.');return;}saveLocal();localStorage.setItem(PENDING_KEY,'1');render();syncNow();}
 function yrs(){return Object.keys(data).filter(y=>/^20\d{2}$/.test(y)).map(Number).sort((a,b)=>a-b)}
 function sum(a){return (a||[]).reduce((s,v)=>s+(typeof v==='number'?v:0),0)}
 function count(a){return (a||[]).filter(v=>typeof v==='number').length}
