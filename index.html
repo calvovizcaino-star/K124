@@ -1797,7 +1797,22 @@ function pintarResumenAnual(a){
  $("diasRestantes").textContent=fmt(a.diasFaltan);
  $("litrosFaltan").textContent=fmt(a.faltan)+" L";
  const hoy=new Date(),mesActual=hoy.getMonth(),anioActual=String(hoy.getFullYear());
- const datosAno=k124VentasHistorico[String(a.anio)]||{};
+ const datosAno={...(k124VentasHistorico[String(a.anio)]||{})};
+ // Same baseline rule as K124 Ventas: only add reports after the manual cutoff.
+ const grupos=new Map();
+ for(const f of filasSondas){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f.key)||f.key<'2026-12-01')continue;
+  const indice=Number(f.key.slice(5,7))-1;
+  if(indice<0||indice>11)continue;
+  const nombre=MESES_LARGOS[indice].toUpperCase();
+  const base=datosAno[nombre];
+  const corte=k124VentasHistorico._manualThrough?.[String(a.anio)]?.[nombre]??k124VentasHistorico._updatedDates?.[String(a.anio)]?.[nombre];
+  if(base!=null&&(!corte||f.key<=corte))continue;
+  const litros=Number(f.total);
+  if(!Number.isFinite(litros))continue;
+  grupos.set(nombre,(grupos.get(nombre)||0)+litros);
+ }
+ for(const [nombre,litros] of grupos)datosAno[nombre]=Math.round((Number(datosAno[nombre]??0)+litros)*100)/100;
  const meses=a.mensuales.map(m=>{
   const dato=datosAno[MESES_LARGOS[m.mes].toUpperCase()];
   const vendidos=dato!==null&&dato!==undefined&&Number.isFinite(Number(dato))?Number(dato):null;
@@ -1812,7 +1827,7 @@ function pintarResumenAnual(a){
   const fecha=k124VentasActualizado?new Date(k124VentasActualizado).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"}):"sin fecha registrada";
   const datoMes=datosAno[MESES_LARGOS[mesActual].toUpperCase()];
   const datoActual=String(a.anio)===anioActual&&datoMes!==null&&datoMes!==undefined&&Number.isFinite(Number(datoMes));
-  estadoFuente.textContent="Fuente: K124 Ventas · Última actualización: "+fecha+". "+(String(a.anio)===anioActual?(datoActual?"El mes actual muestra el último dato guardado.":"Pendiente de actualizar el mes actual en K124 Ventas."):"");
+  estadoFuente.textContent="Fuente: K124 Ventas · Última actualización: "+fecha+". "+(String(a.anio)===anioActual?(datoActual?"El mes actual suma los partes posteriores al último acumulado manual.":"Pendiente de actualizar el mes actual en K124 Ventas."):"");
  }
  const max=Math.max(1,...meses.map(m=>Math.max(m.previstos||0,m.vendidos||0)));
  const cont=$("mesesAnuales");cont.innerHTML="";
@@ -1843,7 +1858,7 @@ function pintarResumenAnual(a){
  const estado=$("estadoAnual");
  if(a.vendidos!==null&&a.previstos!==null){
   const cierreOk=a.posible!==null&&a.posible>=a.previstos;
-  estado.innerHTML=`<div><strong>Acumulado anual:</strong> ${fmt(vendidosAnuales)} de ${fmt(a.previstos)} litros previstos, según K124 Ventas</div><div class="estado-anual">${a.faltan!==null?"Litros pendientes según el informe de previsión: "+fmt(a.faltan)+" L":""}</div><div class="estado-anual">${a.posible===null?"":(cierreOk?"✅ La proyección de cierre alcanza o supera el objetivo":"⭕️ La proyección de cierre queda por debajo del objetivo")}</div><div class="estado-anual">Los litros vendidos se consultan directamente en K124 Ventas. Si no actualizas el mes actual cada día, se conserva el último dato guardado.</div>`;
+  estado.innerHTML=`<div><strong>Acumulado anual:</strong> ${fmt(vendidosAnuales)} de ${fmt(a.previstos)} litros previstos, según K124 Ventas</div><div class="estado-anual">${a.faltan!==null?"Litros pendientes según el informe de previsión: "+fmt(a.faltan)+" L":""}</div><div class="estado-anual">${a.posible===null?"":(cierreOk?"✅ La proyección de cierre alcanza o supera el objetivo":"⭕️ La proyección de cierre queda por debajo del objetivo")}</div><div class="estado-anual">Los litros vendidos parten del acumulado manual de K124 Ventas y suman los partes posteriores, sin duplicarlos.</div>`;
  }else estado.textContent="El informe no incluye los totales anuales necesarios para calcular el objetivo.";
 }
 
