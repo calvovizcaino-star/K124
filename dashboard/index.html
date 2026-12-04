@@ -169,7 +169,7 @@ header.k124-header:after{content:""!important;position:absolute!important;z-inde
  <button class="tab active" data-pane="fuel">Ventas carburante</button>
  <button class="tab" data-pane="store">Ventas tienda</button>
 </nav>
-<section id="pane-daily" class="pane active"><iframe id="dailyFrame" src="../index.html?v=7d788e86" title="Parte diario K124" loading="lazy"></iframe></section>
+<section id="pane-daily" class="pane active"><iframe id="dailyFrame" src="../index.html?v=20261204-desc" title="Parte diario K124" loading="lazy"></iframe></section>
 <section id="pane-control" class="pane"><iframe id="controlFrame" src="../control-tienda/?v=dc7f8c8d" title="Control de tienda K124" loading="lazy"></iframe></section>
 <section id="pane-logista" class="pane"><iframe id="logistaFrame" src="../logista/" title="LOGISTA K124" loading="lazy"></iframe></section>
 <section id="pane-fuelhistory" class="pane"><iframe id="fuelHistoryFrame" src="https://calvovizcaino-star.github.io/Historico-Ventas-K124/?v=3aed5723" title="Histórico de ventas de carburante K124" loading="lazy"></iframe></section>
@@ -429,7 +429,7 @@ function renderStore(){
  const breakdown=$("storePayBreakdown");breakdown.innerHTML="";
  [].forEach(([name,val])=>{const row=document.createElement("div");row.className="fuelrow";const n=document.createElement("span");n.textContent=name;const track=document.createElement("div");track.className="track";const fill=document.createElement("div");fill.className="fill";fill.style.width=(val/base*100)+"%";track.append(fill);const v=document.createElement("strong");v.textContent=euro(val);row.append(n,track,v);breakdown.append(row)});
  const body=$("storeRows");body.innerHTML="";
- selected.slice().reverse().forEach(([k,d])=>{const rows=d.filas.slice().sort((a,b)=>a.dia-b.dia);rows.forEach(f=>{const tr=document.createElement("tr");[String(f.dia).padStart(2,"0")+"/"+k.slice(5),euro(f.tienda),euro(f.efectivo),euro(f.tarjeta)].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});body.append(tr)})});
+ selected.slice().reverse().forEach(([k,d])=>{const rows=d.filas.slice().sort((a,b)=>b.dia-a.dia);rows.forEach(f=>{const tr=document.createElement("tr");[String(f.dia).padStart(2,"0")+"/"+k.slice(5),euro(f.tienda),euro(f.efectivo),euro(f.tarjeta)].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});body.append(tr)})});
  if(selected.length)body.innerHTML='<tr><td colspan="4" class="empty">El histórico manual no incluye desglose diario de pagos</td></tr>';
  if(!selected.length){body.innerHTML='<tr><td colspan="4" class="empty">No hay datos de tienda en este periodo</td></tr>';el.innerHTML='<div class="empty">No hay datos para mostrar</div>'}
 }
