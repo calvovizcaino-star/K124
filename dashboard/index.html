@@ -233,7 +233,8 @@ const $=id=>document.getElementById(id);
 const euro=n=>Number(n||0).toLocaleString("es-ES",{style:"currency",currency:"EUR",maximumFractionDigits:0});
 const num=n=>Number(n||0).toLocaleString("es-ES",{maximumFractionDigits:0});
 const monthNames=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"];
-let shared={},salesHistory={},lastUpdated=null,controlStoreData={};
+let shared={},salesHistory={},lastUpdated=null,controlStoreData={},loading=false;
+const fuelMonths=["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
 function obj(key){try{const v=shared[key];return typeof v==="string"?JSON.parse(v||"{}"):(v||{})}catch{return {}}}
 function validDate(k){return /^\d{4}-\d{2}-\d{2}$/.test(k)}
 function dailyRows(){
@@ -251,7 +252,16 @@ function monthlyData(){
  const ensure=k=>map[k]||(map[k]={month:k,liters:0,e:0,e10:0,g95:0,g98:0,margin:0,store:0,delivery:0,days:0});
  rows.forEach(r=>{const m=r.key.slice(0,7),x=ensure(m);x.liters+=r.total;x.e+=r.e;x.e10+=r.e10;x.g95+=r.g95;x.g98+=r.g98;x.days++});
  Object.entries(margin).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)){const x=ensure(k.slice(0,7));x.margin+=Number(Object.hasOwn(marginCorr,k)?marginCorr[k]:v)||0}});
- Object.entries(store).forEach(([k,v])=>{if(/^\d{4}-\d{2}$/.test(k)&&v){const x=ensure(k);if(Array.isArray(v.filas)){const resumen=v.resumen||{};x.store+=Number(resumen.suma??resumen.tienda??v.total??v.suma??v.tienda??v.filas.reduce((s,r)=>s+Number(r.total||0),0))}else x.store+=Number(v.total??v.suma??v.tienda??0)}});
+ Object.entries(salesHistory).forEach(([year,months])=>{
+  if(!/^\d{4}$/.test(year)||!months)return;
+  fuelMonths.forEach((name,i)=>{
+   const manual=months[name];if(typeof manual!=="number"||!Number.isFinite(manual))return;
+   const key=year+"-"+String(i+1).padStart(2,"0");
+   const cutoff=salesHistory._manualThrough?.[year]?.[name]??salesHistory._updatedDates?.[year]?.[name];
+   const added=key>="2026-12"&&cutoff?rows.filter(r=>r.key.startsWith(key)&&r.key>cutoff&&Number.isFinite(r.total)).reduce((a,r)=>a+r.total,0):0;
+   ensure(key).liters=Math.round((manual+added)*100)/100;
+  });
+ });
  // El histórico de Control de tienda es la fuente principal de facturación mensual.
  // Sustituye los importes parciales del resumen del Parte diario cuando exista un dato válido.
  Object.entries(controlStoreData||{}).forEach(([year,months])=>{
@@ -390,10 +400,9 @@ function storeMonths(){
  return [...keys].filter(k=>/^\d{4}-\d{2}$/.test(k)).sort().map(k=>{
   const [y,m]=k.split("-"),control=controlStoreData?.[y]?.[Number(m)-1],original=data[k];
   if(typeof control==="number"&&Number.isFinite(control)){
-   const base=original&&Array.isArray(original.filas)?original:{filas:[],resumen:{}};
-   return [k,{...base,totalControl:control}];
+   return [k,{filas:[],resumen:{},totalControl:control}];
   }
-  return original&&Array.isArray(original.filas)?[k,original]:null;
+  return null;
  }).filter(Boolean);
 }
 function storeSummary(data){
@@ -411,16 +420,17 @@ function renderStore(){
  const selected=entries.filter(([k])=>k.startsWith(ys.value)&&(ms.value==="all"||k.endsWith("-"+ms.value)));
  let total=0,cash=0,card=0,chart=[];
  selected.forEach(([k,d])=>{const s=storeSummary(d);total+=s.total;cash+=s.cash;card+=s.card;chart.push({month:k,total:s.total})});
- $("storeTotal").textContent=euro(total);$("storeCash").textContent=euro(cash);$("storeCard").textContent=euro(card);
- const base=Math.max(1,cash+card);$("storeCashPct").textContent=(cash/base*100).toLocaleString("es-ES",{maximumFractionDigits:1})+"% del total";$("storeCardPct").textContent=(card/base*100).toLocaleString("es-ES",{maximumFractionDigits:1})+"% del total";
+ $("storeTotal").textContent=euro(total);$("storeCash").textContent="—";$("storeCard").textContent="—";
+ const base=Math.max(1,cash+card);$("storeCashPct").textContent="Sin desglose manual";$("storeCardPct").textContent="Sin desglose manual";
  $("storeStatus").textContent=selected.length+" mes(es) con datos registrados";
  const max=Math.max(1,...chart.map(x=>x.total)),el=$("storeMonthlyChart");el.innerHTML="";
  chart.forEach(x=>{const w=document.createElement("div");w.className="barwrap";w.dataset.tipLabel=new Date(Number(x.month.slice(0,4)),Number(x.month.slice(5,7))-1,1).toLocaleDateString("es-ES",{month:"long",year:"numeric"});w.dataset.tipValue=euro(x.total);const b=document.createElement("div");b.className="bar";b.style.height=Math.max(2,x.total/max*100)+"%";b.title=w.dataset.tipLabel+": "+w.dataset.tipValue;const l=document.createElement("span");l.className="barlabel";l.textContent=monthNames[Number(x.month.slice(5,7))-1];w.append(b,l);el.append(w)});
  bindGraphTip(el);
  const breakdown=$("storePayBreakdown");breakdown.innerHTML="";
- [["Efectivo",cash],["Tarjeta",card]].forEach(([name,val])=>{const row=document.createElement("div");row.className="fuelrow";const n=document.createElement("span");n.textContent=name;const track=document.createElement("div");track.className="track";const fill=document.createElement("div");fill.className="fill";fill.style.width=(val/base*100)+"%";track.append(fill);const v=document.createElement("strong");v.textContent=euro(val);row.append(n,track,v);breakdown.append(row)});
+ [].forEach(([name,val])=>{const row=document.createElement("div");row.className="fuelrow";const n=document.createElement("span");n.textContent=name;const track=document.createElement("div");track.className="track";const fill=document.createElement("div");fill.className="fill";fill.style.width=(val/base*100)+"%";track.append(fill);const v=document.createElement("strong");v.textContent=euro(val);row.append(n,track,v);breakdown.append(row)});
  const body=$("storeRows");body.innerHTML="";
  selected.slice().reverse().forEach(([k,d])=>{const rows=d.filas.slice().sort((a,b)=>a.dia-b.dia);rows.forEach(f=>{const tr=document.createElement("tr");[String(f.dia).padStart(2,"0")+"/"+k.slice(5),euro(f.tienda),euro(f.efectivo),euro(f.tarjeta)].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});body.append(tr)})});
+ if(selected.length)body.innerHTML='<tr><td colspan="4" class="empty">El histórico manual no incluye desglose diario de pagos</td></tr>';
  if(!selected.length){body.innerHTML='<tr><td colspan="4" class="empty">No hay datos de tienda en este periodo</td></tr>';el.innerHTML='<div class="empty">No hay datos para mostrar</div>'}
 }
 $("storeYear").addEventListener("change",renderStore);$("storeMonth").addEventListener("change",renderStore);
@@ -442,24 +452,28 @@ function render(){
  rows.forEach(x=>{const tr=document.createElement("tr");[new Date(Number(x.month.slice(0,4)),Number(x.month.slice(5,7))-1,1).toLocaleDateString("es-ES",{month:"long"}),num(x.liters)+" L",euro(x.margin),euro(x.store)].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});$("monthlyRows").append(tr)});
 }
 async function load(){
+ if(loading)return;loading=true;
  $("status").textContent="Actualizando datos…";$("error").innerHTML="";
  try{
   const {data,error}=await db.from("k124_datos").select("datos,updated_at").eq("id","principal").maybeSingle();
   if(error)throw error;if(!data?.datos)throw new Error("No hay datos compartidos disponibles.");
   shared=data.datos;lastUpdated=data.updated_at;
-  try{
-   const {data:controlRow,error:controlError}=await db.from("k124_datos").select("datos").eq("id","control_tienda").maybeSingle();
-   if(!controlError&&controlRow?.datos&&typeof controlRow.datos==="object")controlStoreData=controlRow.datos;
-  }catch(e){console.warn("No se pudo leer el histórico de Control de tienda",e)}
-  const years=[...new Set([...Object.keys(obj("k124_historial_sondas_v2")).map(k=>k.slice(0,4)),...Object.keys(obj("k124_margen_diario_v1")).map(k=>k.slice(0,4)),String(new Date().getFullYear())])].filter(x=>/^\d{4}$/.test(x)).sort().reverse();
+  const [control,fuel]=await Promise.all([
+   db.from("k124_datos").select("datos").eq("id","control_tienda").maybeSingle(),
+   db.from("k124_datos").select("datos").eq("id","historico_ventas").maybeSingle()
+  ]);
+  if(control.error||!control.data?.datos)throw new Error("No se pudo sincronizar Control de tienda.");
+  if(fuel.error||!fuel.data?.datos)throw new Error("No se pudo sincronizar Ventas Carburantes.");
+  controlStoreData=control.data.datos;salesHistory=fuel.data.datos;
+  const years=[...new Set([...monthlyData().map(x=>x.month.slice(0,4)),String(new Date().getFullYear())])].sort().reverse();
   const old=$("year").value;$("year").innerHTML="";
   years.forEach(y=>{const o=document.createElement("option");o.value=y;o.textContent=y;$("year").append(o)});
   $("year").value=years.includes(old)?old:years[0];
-  $("month").value="all";
+  if(![...$("month").options].some(o=>o.value===$("month").value))$("month").value="all";
   $("status").textContent="Conectado · actualización automática cada minuto";
   $("updated").textContent="Última sincronización: "+(lastUpdated?new Date(lastUpdated).toLocaleString("es-ES"):"sin fecha");
   render();renderStore();renderParts();
- }catch(e){$("status").textContent="No se pudo conectar con los datos";$("error").innerHTML='<div class="error"></div>';$("error").firstChild.textContent=e.message||"Error de conexión"}
+ }catch(e){$("status").textContent="No se pudo conectar con los datos";$("error").innerHTML='<div class="error"></div>';$("error").firstChild.textContent=e.message||"Error de conexión"}finally{loading=false}
 }
 $("year").addEventListener("change",render);$("month").addEventListener("change",render);$("refresh").addEventListener("click",load);
 await load();setInterval(load,60000);
