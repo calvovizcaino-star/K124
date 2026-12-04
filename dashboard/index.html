@@ -99,7 +99,7 @@ main.pane{max-width:1180px;margin:20px auto 40px;padding-left:14px;padding-right
 #pane-daily,#pane-control,#pane-logista,#pane-fuelhistory{max-width:none;margin:0;padding:0 18px 25px 264px}
 #dailyFrame,#controlFrame,#logistaFrame,#fuelHistoryFrame{width:100%;height:calc(100vh - 105px);min-height:680px;border:1px solid var(--line);border-radius:13px;background:white}
 #pane-daily.active,#pane-control.active,#pane-logista.active,#pane-fuelhistory.active{display:block}
-#pane-fuel,#pane-parts,#pane-store,#pane-fuelhistory{margin-left:246px}
+#pane-fuel,#pane-parts,#pane-store{margin-left:246px}
 @media(max-width:760px){
  header{padding:12px 14px 12px 66px;min-height:67px}
  .head{gap:8px}.brand{font-size:22px}.brand small{font-size:9px}
@@ -137,6 +137,9 @@ header.k124-header:after{content:""!important;position:absolute!important;z-inde
 .k124-header .header-topline{width:100%}
 .k124-header .header-topline .k124-menu-toggle{flex:none;width:44px;height:42px;background:#ff7900!important;color:#fff!important;border:1.5px solid #ffad62!important;border-radius:11px!important;font-size:23px!important;line-height:1;box-shadow:0 3px 12px #ff790055}
 @media(max-width:760px){header{padding:12px 14px!important;min-height:0!important}.k124-header .header-topline .k124-menu-toggle{width:44px;height:42px}}
+
+#pane-fuelhistory{margin-left:0!important;min-width:0;box-sizing:border-box}
+#fuelHistoryFrame{display:block;max-width:100%;box-sizing:border-box}
 </style>
 </head>
 <body>
