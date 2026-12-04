@@ -1820,6 +1820,26 @@ function pintarResumenAnual(a){
  });
  const vendidosAnuales=meses.reduce((s,m)=>s+(m.vendidos===null?0:m.vendidos),0);
  $("ventaAnual").textContent=fmt(vendidosAnuales);
+ const year=Number(a.anio),yearKey=String(year);
+ const dates=Object.values(k124VentasHistorico._updatedDates?.[yearKey]||{}).concat(Object.values(k124VentasHistorico._manualThrough?.[yearKey]||{})).filter(v=>typeof v==="string"&&v.startsWith(yearKey+"-")&&/^\d{4}-\d{2}-\d{2}$/.test(v));
+ for(const f of filasSondas)if(f.key>="2026-12-01"&&grupos.has(MESES_LARGOS[Number(f.key.slice(5,7))-1]?.toUpperCase()))dates.push(f.key);
+ const cutoff=dates.sort().at(-1);
+ const weight=(m,d)=>m===0&&d===1||m===11&&d===25?0:m===11&&(d===24||d===31)?.5:1;
+ let elapsed=0,annualDays=0;
+ for(let m=0;m<12;m++)for(let d=1;d<=new Date(year,m+1,0).getDate();d++){
+  const key=yearKey+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+  annualDays+=weight(m,d);if(cutoff&&key<=cutoff)elapsed+=weight(m,d);
+ }
+ const complete=cutoff&&meses.filter(m=>m.mes<=Number(cutoff.slice(5,7))-1).every(m=>m.vendidos!==null);
+ const projected=year<hoy.getFullYear()&&meses.every(m=>m.vendidos!==null)?vendidosAnuales:complete&&elapsed>0?vendidosAnuales/elapsed*annualDays:null;
+ $("cierreAnual").textContent=fmt(projected);
+ $("diasTranscurridos").textContent=elapsed?fmt(elapsed):"—";
+ $("diasRestantes").textContent=elapsed?fmt(annualDays-elapsed):"—";
+ const target=Number(a.previstos);
+ $("desviacionAnual").textContent=projected!==null&&target>0?(projected-target>0?"+":"")+fmt(projected-target)+" L":"—";
+ $("porcentajeAnual").textContent=projected!==null&&target>0?((projected-target)/target*100).toFixed(1).replace(".",",")+"%":"";
+ $("litrosFaltan").textContent=target>0?fmt(Math.max(0,target-vendidosAnuales))+" L":"—";
+
  const estadoFuente=$("estadoFuenteVentas");
  if(k124VentasError){
   estadoFuente.textContent=k124Admin?"No se ha podido actualizar K124 Ventas. Comprueba la conexión.":"Inicia sesión para consultar las ventas mensuales de K124 Ventas.";
