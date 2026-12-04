@@ -458,19 +458,21 @@ async function load(){
   const {data,error}=await db.from("k124_datos").select("datos,updated_at").eq("id","principal").maybeSingle();
   if(error)throw error;if(!data?.datos)throw new Error("No hay datos compartidos disponibles.");
   shared=data.datos;lastUpdated=data.updated_at;
-  const [control,fuel]=await Promise.all([
+  renderParts();
+  const results=await Promise.allSettled([
    db.from("k124_datos").select("datos").eq("id","control_tienda").maybeSingle(),
    db.from("k124_datos").select("datos").eq("id","historico_ventas").maybeSingle()
   ]);
-  if(control.error||!control.data?.datos)throw new Error("No se pudo sincronizar Control de tienda.");
-  if(fuel.error||!fuel.data?.datos)throw new Error("No se pudo sincronizar Ventas Carburantes.");
-  controlStoreData=control.data.datos;salesHistory=fuel.data.datos;
+  const warnings=[];
+  const valid=x=>x.status==="fulfilled"&&!x.value.error&&x.value.data?.datos;
+  if(valid(results[0]))controlStoreData=results[0].value.data.datos;else warnings.push("Ventas Tienda no disponible");
+  if(valid(results[1]))salesHistory=results[1].value.data.datos;else warnings.push("Ventas Carburantes no disponible");
   const years=[...new Set([...monthlyData().map(x=>x.month.slice(0,4)),String(new Date().getFullYear())])].sort().reverse();
   const old=$("year").value;$("year").innerHTML="";
   years.forEach(y=>{const o=document.createElement("option");o.value=y;o.textContent=y;$("year").append(o)});
   $("year").value=years.includes(old)?old:years[0];
   if(![...$("month").options].some(o=>o.value===$("month").value))$("month").value="all";
-  $("status").textContent="Conectado · actualización automática cada minuto";
+  $("status").textContent=warnings.length?"Parte conectado · "+warnings.join(" · "):"Conectado · actualización automática cada minuto";
   $("updated").textContent="Última sincronización: "+(lastUpdated?new Date(lastUpdated).toLocaleString("es-ES"):"sin fecha");
   render();renderStore();renderParts();
  }catch(e){$("status").textContent="No se pudo conectar con los datos";$("error").innerHTML='<div class="error"></div>';$("error").firstChild.textContent=e.message||"Error de conexión"}finally{loading=false}
