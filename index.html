@@ -1320,7 +1320,7 @@ function pintarTienda(){
  $("leyendaTiendaTarjeta").textContent="Tarjeta · "+pT.toLocaleString("es-ES",{maximumFractionDigits:1})+"%";
  $("sinDatosTienda").hidden=true;
  let filaSeleccionada=null;
- data.filas.sort((a,b)=>a.dia-b.dia).forEach(f=>{
+ data.filas.slice().sort((a,b)=>b.dia-a.dia).forEach(f=>{
   const tr=document.createElement("tr");
   [String(f.dia).padStart(2,"0"),euros(f.tienda),euros(f.efectivo),euros(f.tarjeta)].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
   tr.addEventListener("click",()=>{
@@ -1757,7 +1757,7 @@ function pintarVistas(){
  actualizarSelectores();
  const filas=todasLasFilas().map(filaConCorreccionDiaria),mes=$("selectorMes").value,ano=$("selectorAno").value;
  const fm=filas.filter(f=>f.key.startsWith(mes)),fa=filas.filter(f=>f.key.startsWith(ano));
- $("filasMes").innerHTML="";fm.forEach(f=>crearFila(f,$("filasMes")));
+ $("filasMes").innerHTML="";fm.slice().reverse().forEach(f=>crearFila(f,$("filasMes")));
  $("infoMes").textContent=fm.length?`${fm.length} día(s) con datos registrados.`:"No hay ventas guardadas para este mes.";
  $("pieMes").hidden=!fm.length;if(fm.length){const sumaMes=sumarFilas(fm,"m");$("mesTotalLitros").hidden=false;$("mesTotalLitrosValor").textContent=numeroES(sumaMes.total)+" L";}else{$("mesTotalLitros").hidden=true;$("mesTotalLitrosValor").textContent="—";}
  const anual=resumenesAnuales[ano];
