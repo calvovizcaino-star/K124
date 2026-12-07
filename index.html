@@ -520,6 +520,8 @@ header::after{left:0!important;right:0!important;width:100%!important}
 
 html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!important;margin:6px auto 36px!important}
 .barra-pestanas .pestana{position:relative;padding:7px 1px;font-size:clamp(9px,2.7vw,12px);line-height:1.2}.nav-icon{display:block;width:23px;height:23px;margin:0 auto 4px}.nav-icon svg{display:block;width:100%;height:100%}.pedido-activo .nav-icon:after{content:"";position:absolute;top:3px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:#df7900;border:1px solid white}.objetivo-anual{padding:14px;border:1px solid #d5e5f6;background:#f3f8ff;border-radius:13px;margin:12px 0}.objetivo-titulo{display:flex;justify-content:space-between;gap:8px;color:#073b83}.objetivo-anual progress{display:block;width:100%;height:12px;margin:10px 0;accent-color:#12508f}.objetivo-anual small{color:#52647d}.centro-control .control-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e2e8f0;font-size:13px}.centro-control .control-line:last-child{border:0}.control-line strong{text-align:right;color:#073b83}.control-line .control-alerta{color:#a65100}.anual-resumen .tarjeta:nth-child(2){grid-column:1/-1;background:#edf5ff;border-color:#c4e1ff;grid-row:1}.anual-resumen .tarjeta:nth-child(2) strong{font-size:clamp(25px,6vw,36px)}
+
+.art-filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px;margin:12px 0}.art-filtros label,.control-prevision label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#52647d}.art-filtros input,.art-filtros select,.control-prevision select{width:100%;min-width:0;background:#fff;color:#102c53;border:1px solid #23558d;border-radius:9px;padding:8px;font-size:14px;box-sizing:border-box}.art-bombonas-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.art-bombonas-grid div{background:#edf5ff;border:1px solid #d5e5f6;border-radius:10px;padding:10px;color:#52647d}.art-bombonas-grid strong{display:block;color:#073b83;font-size:18px}.art-horas{display:grid;gap:6px;margin-bottom:12px}.art-hora{display:grid;grid-template-columns:42px minmax(0,1fr) 80px;gap:8px;align-items:center;font-size:11px}.art-hora strong{text-align:right}.art-track{background:#e8eef5;height:9px;border-radius:6px;overflow:hidden}.art-track i{display:block;height:100%;background:#18528e;border-radius:6px}.control-prevision{padding:10px 0 0}.control-prevision summary{font-weight:600;color:#073b83;cursor:pointer}.control-prevision label{margin-top:10px}
 </style><script>if(window.self!==window.top)document.documentElement.classList.add("k124-embedded");</script>
 </head>
 <body>
@@ -583,7 +585,7 @@ html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!importa
  <p class="ayuda" id="notaHistorialCisternas"></p>
 </section>
 <div class="vista activa" id="vista-dia">
- <section class="panel centro-control"><h2>Centro de control</h2><div class="control-line"><span>Existencias de carburante</span><strong id="controlStock">Sin lecturas</strong></div><div class="control-line"><span>Próxima descarga</span><strong id="controlPedido">Sin pedido guardado</strong></div></section>
+ <section class="panel centro-control"><h2>Centro de control</h2><div class="control-line"><span>Existencias de carburante</span><strong id="controlStock">Sin lecturas</strong></div><div class="control-line"><span>Próxima descarga</span><strong id="controlPedido">Sin pedido guardado</strong></div><div class="control-line"><span>Último parte</span><strong id="controlUltimoParte">—</strong></div><div class="control-line"><span>Sincronización de partes</span><strong id="controlSync">—</strong></div><details class="control-prevision"><summary>Previsión de próximo pedido</summary><label>Periodo de referencia <select id="controlPeriodo"><option value="7">7 días</option><option value="15">15 días</option><option value="30">30 días</option></select></label><p id="controlPrevision" class="ayuda">Sin datos suficientes</p></details></section>
  <section class="panel" id="ultimoPanel">
   <h2>⛽ Ventas por día</h2>
   <p id="fechaUltimo" class="ayuda"></p>
@@ -600,7 +602,7 @@ html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!importa
    <p class="ayuda" id="fechaSondasInicio">Importa un parte diario para ver las lecturas de los seis tanques.</p>
    <div class="sondas-pedido sondas-inicio" id="sondasInicio"></div>
   </section>
-  <section class="panel" style="margin-top:14px" id="articulosTiendaInicio"><h2>Ventas de tienda · Artículos</h2><p class="ayuda" id="articulosFecha">Importa un parte con el detalle de artículos.</p><div id="articulosContenido" hidden><div class="tienda-total"><span>Total de artículos del parte</span><strong id="articulosTotal">—</strong></div><div class="tabla-contenedor"><table><thead><tr><th>Artículo</th><th>Uds.</th><th>Importe</th></tr></thead><tbody id="articulosAgrupados"></tbody></table></div><details style="margin-top:12px"><summary>Ver detalle por hora</summary><div class="tabla-contenedor"><table><thead><tr><th>Hora</th><th>Artículo</th><th>Uds.</th><th>Importe</th></tr></thead><tbody id="articulosHoras"></tbody></table></div></details></div></section>
+  <section class="panel" style="margin-top:14px" id="articulosTiendaInicio"><h2>Ventas de tienda · Artículos</h2><p class="ayuda" id="articulosFecha">Importa un parte con el detalle de artículos.</p><div class="art-filtros"><label>Periodo <select id="artPeriodo"><option value="dia">Último parte</option><option value="semana">Últimos 7 días</option><option value="mes">Mes del último parte</option><option value="ano">Año del último parte</option></select></label><label>Buscar artículo <input id="artBuscar" type="search" placeholder="Ej. Red Bull" autocomplete="off"></label><label>Ordenar por <select id="artOrden"><option value="importe">Importe</option><option value="unidades">Unidades</option></select></label></div><div id="articulosContenido" hidden><div class="tienda-total"><span>Importe de los artículos seleccionados</span><strong id="articulosTotal">—</strong></div><div class="tabla-contenedor"><table><thead><tr><th>Artículo</th><th>Uds.</th><th>Importe</th></tr></thead><tbody id="articulosAgrupados"></tbody></table></div><div class="art-bombonas"><h3>Bombonas vendidas</h3><div class="art-bombonas-grid"><div>Butano <strong id="artButano">—</strong></div><div>Propano <strong id="artPropano">—</strong></div></div></div><h3>Ventas por hora</h3><div id="artGraficoHoras" class="art-horas"></div><details style="margin-top:12px"><summary>Ver detalle por hora</summary><div class="tabla-contenedor"><table><thead><tr><th>Fecha</th><th>Hora</th><th>Artículo</th><th>Uds.</th><th>Importe</th></tr></thead><tbody id="articulosHoras"></tbody></table></div></details></div></section>
  </section>
 </div>
 
@@ -857,11 +859,11 @@ function k124SetReadOnly(readOnly){
  document.body.classList.toggle("k124-lector",readOnly);
  const allowedButtons=new Set(["k124CloudAccess","botonMenuResumen","abrirResumen","volverResumen","volverDesdeResumen","volverVentasDia","cerrarHistorialCisternas"]);
  document.querySelectorAll("button").forEach(b=>{if(!b.closest("#k124CloudModal")&&!allowedButtons.has(b.id)&&!b.classList.contains("pestana")&&!b.hasAttribute("data-menu-action"))b.disabled=readOnly});
- document.querySelectorAll('input,textarea').forEach(el=>{if(!el.closest("#k124CloudModal"))el.disabled=readOnly});
+ document.querySelectorAll('input,textarea').forEach(el=>{if(!el.closest("#k124CloudModal")&&el.id!=="artBuscar")el.disabled=readOnly});
  // Los desplegables son filtros de consulta; deben seguir activos en modo solo lectura.
  document.querySelectorAll('[data-menu-action="copias"],[data-menu-action="configuracion"],[data-menu-action="pedidos"]').forEach(el=>{el.disabled=readOnly});
 }
-document.addEventListener("click",e=>{if(k124Admin)return;const el=e.target.closest("button,input,textarea");if(!el)return;if(el.closest("#k124CloudModal"))return;const allowed=el.id==="k124CloudAccess"||el.classList.contains("pestana")||["botonMenuResumen","abrirResumen","volverResumen","volverDesdeResumen","volverVentasDia","cerrarHistorialCisternas"].includes(el.id)||(el.hasAttribute("data-menu-action")&&["estadisticas","cisternas"].includes(el.dataset.menuAction));if(!allowed){e.preventDefault();e.stopImmediatePropagation()}},true);
+document.addEventListener("click",e=>{if(k124Admin)return;const el=e.target.closest("button,input,textarea");if(!el)return;if(el.id==="artBuscar"||el.closest("#k124CloudModal"))return;const allowed=el.id==="k124CloudAccess"||el.classList.contains("pestana")||["botonMenuResumen","abrirResumen","volverResumen","volverDesdeResumen","volverVentasDia","cerrarHistorialCisternas"].includes(el.id)||(el.hasAttribute("data-menu-action")&&["estadisticas","cisternas"].includes(el.dataset.menuAction));if(!allowed){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener("change",e=>{if(k124Admin)return;if(e.target.closest("#k124CloudModal")||e.target.matches("select"))return;e.stopImmediatePropagation();e.preventDefault()},true);
 function k124ShowModal(show){document.getElementById("k124CloudModal").classList.toggle("visible",show)}
 async function k124RefreshUI(){if(typeof pintarVistas==="function"){pintarVistas();pintarTienda();pintarMargen();pintarPedido();pintarUltimaGuardada();if(typeof leerLiquidacionesMensuales==="function"){liquidacionesMensuales=leerLiquidacionesMensuales();if(k124Admin&&!localStorage.getItem("k124_liquidacion_mensual_v1"))guardarLiquidacionesMensuales();pintarLiquidacionMensual()}}}
@@ -1400,6 +1402,7 @@ function textoMensajePedido(){
  return lineas.join("\n");
 }
 function pintarSondasInicio(){
+ pintarPrevisionConsulta();
  const stockValido=Array.isArray(sondasActuales)&&sondasActuales.length===6&&sondasActuales.every(t=>t.actual!==null&&t.actual!==undefined&&t.actual!==""&&Number.isFinite(Number(t.actual))&&Number(t.actual)>=0);
  const stock=stockValido?sondasActuales.reduce((s,t)=>s+Number(t.actual),0):null;
  $("controlStock").textContent=stock===null?"Sin lecturas completas":litrosFmt(stock)+" L";
@@ -1705,21 +1708,48 @@ function leerArticulosParte(texto,fechaParte){
  }
  return cerrado&&filas.length?filas:null;
 }
+let artFechaReferencia=null;
 function pintarArticulosParte(key){
- const detalle=historial[key]?.articulosTiendaParte;
- const filas=Array.isArray(detalle)?detalle:[];
+ artFechaReferencia=key;
+ const periodo=$("artPeriodo").value,busqueda=$("artBuscar").value.trim().toLocaleUpperCase("es"),orden=$("artOrden").value;
+ const fechas=Object.keys(historial).filter(k=>/^\d{4}-\d{2}-\d{2}$/.test(k)).sort();
+ let limite=key||fechas.at(-1),desde=limite;
+ if(limite&&periodo==="semana"){const f=new Date(limite+"T12:00:00Z");f.setUTCDate(f.getUTCDate()-6);desde=f.toISOString().slice(0,10)}
+ if(limite&&periodo==="mes")desde=limite.slice(0,7)+"-01";
+ if(limite&&periodo==="ano")desde=limite.slice(0,4)+"-01-01";
+ const dias=fechas.filter(k=>limite&&k>=desde&&k<=limite&&Array.isArray(historial[k]?.articulosTiendaParte));
+ const todas=dias.flatMap(k=>historial[k].articulosTiendaParte.map(f=>({...f,fecha:k}))).filter(f=>typeof f.articulo==="string"&&Number.isFinite(f.cantidad)&&Number.isFinite(f.centimos));
+ const filas=todas.filter(f=>f.articulo.toLocaleUpperCase("es").includes(busqueda));
  $("articulosContenido").hidden=!filas.length;
- $("articulosFecha").textContent=filas.length?"Parte del "+formatoClave(key)+" · Independiente de Control de tienda":"Sin detalle de artículos para este parte.";
+ $("articulosFecha").textContent=dias.length?formatoClave(desde)+" – "+formatoClave(limite)+" · "+dias.length+" partes con detalle · Contabilidad independiente"+(!filas.length?" · Sin coincidencias":""):"Sin detalle de artículos para este periodo.";
  const agrupados=$("articulosAgrupados"),horas=$("articulosHoras");agrupados.replaceChildren();horas.replaceChildren();
- const grupos=new Map();let total=0;
+ const grupos=new Map(),porHora=new Map();let total=0,butano=0,propano=0;
  const fila=(body,values)=>{const tr=document.createElement("tr");for(const v of values){const td=document.createElement("td");td.textContent=v;tr.appendChild(td)}body.appendChild(tr)};
- for(const f of filas){const g=grupos.get(f.articulo)||{cantidad:0,centimos:0};g.cantidad+=f.cantidad;g.centimos+=f.centimos;grupos.set(f.articulo,g);total+=f.centimos;fila(horas,[f.hora,f.articulo,f.cantidad,euros(f.centimos/100)])}
- for(const [articulo,g] of [...grupos].sort((a,b)=>b[1].centimos-a[1].centimos))fila(agrupados,[articulo,g.cantidad,euros(g.centimos/100)]);
- $("articulosTotal").textContent=euros(total/100);
+ for(const f of filas){const g=grupos.get(f.articulo)||{cantidad:0,centimos:0};g.cantidad+=f.cantidad;g.centimos+=f.centimos;grupos.set(f.articulo,g);total+=f.centimos;const h=String(f.hora).split(":")[0].padStart(2,"0");porHora.set(h,(porHora.get(h)||0)+f.centimos);fila(horas,[formatoClave(f.fecha),f.hora,f.articulo,f.cantidad,euros(f.centimos/100)])}
+ for(const f of todas){const n=f.articulo.trim().toLocaleUpperCase("es");if(n==="BUTANO")butano+=f.cantidad;if(n==="PROPANO")propano+=f.cantidad}
+ for(const [articulo,g] of [...grupos].sort((a,b)=>orden==="unidades"?b[1].cantidad-a[1].cantidad:b[1].centimos-a[1].centimos))fila(agrupados,[articulo,g.cantidad,euros(g.centimos/100)]);
+ $("articulosTotal").textContent=euros(total/100);$("artButano").textContent=butano+" uds.";$("artPropano").textContent=propano+" uds.";
+ const graf=$("artGraficoHoras");graf.replaceChildren();const max=Math.max(1,...[...porHora.values()].map(Math.abs));
+ for(const [hora,valor] of [...porHora].sort((a,b)=>a[0].localeCompare(b[0]))){const row=document.createElement("div");row.className="art-hora";const label=document.createElement("span");label.textContent=hora+":00";const track=document.createElement("div");track.className="art-track";const bar=document.createElement("i");bar.style.width=(Math.abs(valor)/max*100)+"%";if(valor<0)bar.style.background="#b91c1c";track.append(bar);const amount=document.createElement("strong");amount.textContent=euros(valor/100);row.append(label,track,amount);graf.append(row)}
+}
+function pintarPrevisionConsulta(){
+ const out=$("controlPrevision");const n=Number($("controlPeriodo").value);
+ const stockOk=Array.isArray(sondasActuales)&&sondasActuales.length===6&&sondasActuales.every(t=>t.actual!=null&&t.actual!==""&&Number.isFinite(Number(t.actual))&&Number(t.actual)>=0);
+ const fecha=sondasActuales?.[0]?.fecha?.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+ if(!stockOk||!fecha){out.textContent="Sin lecturas completas para estimar.";return}
+ const fin=new Date(Date.UTC(+fecha[3],+fecha[2]-1,+fecha[1],12));const corte=fin.toISOString().slice(0,10);const inicio=new Date(fin);inicio.setUTCDate(inicio.getUTCDate()-n+1);
+ const filas=todasLasFilas().map(filaConCorreccionDiaria).filter(f=>f.key>=inicio.toISOString().slice(0,10)&&f.key<=corte&&Number.isFinite(f.total)&&f.total>=0);
+ if(filas.length<Math.max(3,Math.ceil(n*.7))){out.textContent="Datos insuficientes: "+filas.length+" días registrados de "+n+".";return}
+ const media=filas.reduce((s,f)=>s+f.total,0)/filas.length;const stock=sondasActuales.reduce((s,t)=>s+Number(t.actual),0);
+ if(media<=0){out.textContent="Sin consumo medio positivo para estimar.";return}
+ const dias=Math.max(0,stock-33000)/media;
+ out.textContent="Desde la lectura del "+formatoClave(corte)+" · "+litrosFmt(media)+" L/día ("+filas.length+" días registrados) · "+dias.toLocaleString("es-ES",{maximumFractionDigits:1})+" días estimados hasta 33.000 L. No tiene en cuenta futuras descargas ni mínimos por producto.";
 }
 
 function pintarTiendaInicio(key){
  pintarArticulosParte(key);
+ $("controlUltimoParte").textContent=key?formatoClave(key):"Sin parte";
+ pintarPrevisionConsulta();
  const caja=$("tiendaDiaInicio"),valor=$("uTienda");
  const partes=String(key||"").split("-");
  if(partes.length!==3){valor.textContent="Sin datos";caja.classList.add("sin-dato");return}
@@ -2316,6 +2346,10 @@ $("selectorAnoMargen").addEventListener("change",pintarMargen);
 $("selectorAnoLiquidacion").addEventListener("change",pintarLiquidacionMensual);
 ["estCombAno","estCombMes","estMargAno","estMargMes","estTiendaAno","estTiendaMes","estCistAno","estCistMes","estCompAnoA","estCompMesA","estCompAnoB","estCompMesB","estCompAnualA","estCompAnualB"].forEach(id=>$(id).addEventListener("change",pintarEstadisticas));
 document.querySelectorAll("[data-ir-estadistica]").forEach(b=>b.addEventListener("click",()=>{const destino=$("estadistica-"+b.dataset.irEstadistica);if(destino)destino.scrollIntoView({behavior:"smooth",block:"start"})}));
+["artPeriodo","artOrden"].forEach(id=>$(id).addEventListener("change",()=>pintarArticulosParte(artFechaReferencia)));
+$("artBuscar").addEventListener("input",()=>pintarArticulosParte(artFechaReferencia));
+$("controlPeriodo").addEventListener("change",pintarPrevisionConsulta);
+const controlSyncSource=$("k124CloudStatus");const reflejarSync=()=>{$("controlSync").textContent=controlSyncSource.textContent||"Sin estado"};new MutationObserver(reflejarSync).observe(controlSyncSource,{childList:true,characterData:true,subtree:true});reflejarSync();
 pintarVistas();k124VistasListas=true;pintarTienda();pintarMargen();pintarLiquidacionMensual();pintarPedido();if(pedidoPendiente){$("fechaPedido").value=pedidoPendiente.fecha;cantidadesPedido=pedidoPendiente.litros.slice();pintarPedido();actualizarEstadoPedidoGuardado()}
 pintarUltimaGuardada();
 </script>
