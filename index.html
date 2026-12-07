@@ -583,7 +583,7 @@ html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!importa
  <p class="ayuda" id="notaHistorialCisternas"></p>
 </section>
 <div class="vista activa" id="vista-dia">
- <section class="panel centro-control"><h2>Centro de control</h2><div class="control-line"><span>Existencias de carburante</span><strong id="controlStock">Sin lecturas</strong></div><div class="control-line"><span>Próxima descarga</span><strong id="controlPedido">Sin pedido guardado</strong></div><div class="control-line"><span>Estado de existencias</span><strong id="controlAviso">Pendiente de lectura</strong></div></section>
+ <section class="panel centro-control"><h2>Centro de control</h2><div class="control-line"><span>Existencias de carburante</span><strong id="controlStock">Sin lecturas</strong></div><div class="control-line"><span>Próxima descarga</span><strong id="controlPedido">Sin pedido guardado</strong></div></section>
  <section class="panel" id="ultimoPanel">
   <h2>⛽ Ventas por día</h2>
   <p id="fechaUltimo" class="ayuda"></p>
@@ -1402,8 +1402,8 @@ function pintarSondasInicio(){
  const stockValido=Array.isArray(sondasActuales)&&sondasActuales.length===6&&sondasActuales.every(t=>t.actual!==null&&t.actual!==undefined&&t.actual!==""&&Number.isFinite(Number(t.actual))&&Number(t.actual)>=0);
  const stock=stockValido?sondasActuales.reduce((s,t)=>s+Number(t.actual),0):null;
  $("controlStock").textContent=stock===null?"Sin lecturas completas":litrosFmt(stock)+" L";
- $("controlAviso").textContent=stock===null?"Pendiente de lectura":stock<33000?"Posible pedido":"Por encima del umbral";
- $("controlAviso").classList.toggle("control-alerta",stock!==null&&stock<33000);
+
+
  const caja=$("sondasInicio");
  if(!caja)return;
  caja.innerHTML="";
