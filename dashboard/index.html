@@ -140,6 +140,11 @@ header.k124-header:after{content:""!important;position:absolute!important;z-inde
 
 #pane-fuelhistory{margin-left:0!important;min-width:0;box-sizing:border-box}
 #fuelHistoryFrame{display:block;max-width:100%;box-sizing:border-box}
+/* Parte diario: el iframe ocupa el espacio visible restante; su navegación queda fija abajo. */
+body:has(#pane-daily.active){height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+body:has(#pane-daily.active)>header{flex-shrink:0}
+#pane-daily.active{flex:1;min-height:0;padding-bottom:0!important;overflow:hidden}
+#pane-daily.active #dailyFrame{display:block;height:100%!important;min-height:0!important}
 </style>
 </head>
 <body>
@@ -172,7 +177,7 @@ header.k124-header:after{content:""!important;position:absolute!important;z-inde
  <button class="tab active" data-pane="fuel">Ventas carburante</button>
  <button class="tab" data-pane="store">Ventas tienda</button>
 </nav>
-<section id="pane-daily" class="pane active"><iframe id="dailyFrame" src="../index.html?v=565ace80" title="Parte diario K124" loading="lazy"></iframe></section>
+<section id="pane-daily" class="pane active"><iframe id="dailyFrame" src="../index.html?v=dcd71741" title="Parte diario K124" loading="lazy"></iframe></section>
 <section id="pane-control" class="pane"><iframe id="controlFrame" src="../control-tienda/?v=dc7f8c8d" title="Control de tienda K124" loading="lazy"></iframe></section>
 <section id="pane-logista" class="pane"><iframe id="logistaFrame" src="../logista/" title="LOGISTA K124" loading="lazy"></iframe></section>
 <section id="pane-fuelhistory" class="pane"><iframe id="fuelHistoryFrame" src="https://calvovizcaino-star.github.io/Historico-Ventas-K124/?v=d0276d75" title="Histórico de ventas de carburante K124" loading="lazy"></iframe></section>
