@@ -600,6 +600,7 @@ html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!importa
    <p class="ayuda" id="fechaSondasInicio">Importa un parte diario para ver las lecturas de los seis tanques.</p>
    <div class="sondas-pedido sondas-inicio" id="sondasInicio"></div>
   </section>
+  <section class="panel" style="margin-top:14px" id="articulosTiendaInicio"><h2>Ventas de tienda · Artículos</h2><p class="ayuda" id="articulosFecha">Importa un parte con el detalle de artículos.</p><div id="articulosContenido" hidden><div class="tienda-total"><span>Total de artículos del parte</span><strong id="articulosTotal">—</strong></div><div class="tabla-contenedor"><table><thead><tr><th>Artículo</th><th>Uds.</th><th>Importe</th></tr></thead><tbody id="articulosAgrupados"></tbody></table></div><details style="margin-top:12px"><summary>Ver detalle por hora</summary><div class="tabla-contenedor"><table><thead><tr><th>Hora</th><th>Artículo</th><th>Uds.</th><th>Importe</th></tr></thead><tbody id="articulosHoras"></tbody></table></div></details></div></section>
  </section>
 </div>
 
@@ -1684,7 +1685,41 @@ function leerVentaDia(texto){
  return {e:v["E+"],e10:v["E+10"],g95:v.G95,g98:v.G98,total:suma};
 }
 
+function leerArticulosParte(texto,fechaParte){
+ const lineas=texto.replace(/\r/g,"").split("\n");
+ const inicio=lineas.findIndex(l=>/^\s*VENTAS DE TIENDA\s*[·•-]\s*\d{1,2}\/\d{1,2}\/\d{4}\s*$/i.test(l));
+ if(inicio<0)return null;
+ const fecha=lineas[inicio].match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+ if(!fecha||Number(fecha[1])!==Number(fechaParte.dia)||Number(fecha[2])!==Number(fechaParte.mes)||Number(fecha[3])!==Number(fechaParte.anio))return null;
+ const cab=lineas.findIndex((l,i)=>i>inicio&&i<=inicio+5&&/^\s*Hora\s+Art[ií]culo\s+Cant\.?\s+Importe\s*$/i.test(l));
+ if(cab<0)return null;
+ const filas=[];let cerrado=false;
+ for(let i=cab+1;i<lineas.length;i++){
+  const l=lineas[i].trim();if(!l)continue;
+  if(/^[-=]{3,}$/.test(l)){if(filas.length){cerrado=true;break}continue;}
+  const m=l.match(/^(\d{1,2}(?::\d{2})?)\s+(.+?)\s+(-?\d+)\s+(-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})$/);
+  if(!m)return null;
+  const hora=Number(m[1].split(":")[0]),minuto=Number(m[1].split(":")[1]||0),cantidad=Number(m[3]),centimos=Math.round(parseIntES(m[4])*100);
+  if(hora>23||minuto>59||!Number.isSafeInteger(cantidad)||!Number.isSafeInteger(centimos))return null;
+  filas.push({hora:m[1],articulo:m[2].trim(),cantidad,centimos});
+ }
+ return cerrado&&filas.length?filas:null;
+}
+function pintarArticulosParte(key){
+ const detalle=historial[key]?.articulosTiendaParte;
+ const filas=Array.isArray(detalle)?detalle:[];
+ $("articulosContenido").hidden=!filas.length;
+ $("articulosFecha").textContent=filas.length?"Parte del "+formatoClave(key)+" · Independiente de Control de tienda":"Sin detalle de artículos para este parte.";
+ const agrupados=$("articulosAgrupados"),horas=$("articulosHoras");agrupados.replaceChildren();horas.replaceChildren();
+ const grupos=new Map();let total=0;
+ const fila=(body,values)=>{const tr=document.createElement("tr");for(const v of values){const td=document.createElement("td");td.textContent=v;tr.appendChild(td)}body.appendChild(tr)};
+ for(const f of filas){const g=grupos.get(f.articulo)||{cantidad:0,centimos:0};g.cantidad+=f.cantidad;g.centimos+=f.centimos;grupos.set(f.articulo,g);total+=f.centimos;fila(horas,[f.hora,f.articulo,f.cantidad,euros(f.centimos/100)])}
+ for(const [articulo,g] of [...grupos].sort((a,b)=>b[1].centimos-a[1].centimos))fila(agrupados,[articulo,g.cantidad,euros(g.centimos/100)]);
+ $("articulosTotal").textContent=euros(total/100);
+}
+
 function pintarTiendaInicio(key){
+ pintarArticulosParte(key);
  const caja=$("tiendaDiaInicio"),valor=$("uTienda");
  const partes=String(key||"").split("-");
  if(partes.length!==3){valor.textContent="Sin datos";caja.classList.add("sin-dato");return}
@@ -1706,6 +1741,7 @@ function pintarUltimo(datos,fecha,key){
 function pintarUltimaGuardada(){
  const filas=todasLasFilas();
  if(!filas.length){
+  pintarArticulosParte(null);
   $("fechaUltimo").textContent="Todavía no hay ventas guardadas. Importa un parte para empezar.";
   ["uE","uE10","u95","u98","uTotal"].forEach(id=>$(id).textContent="—");
   return;
@@ -2004,6 +2040,8 @@ $("procesar").addEventListener("click",async()=>{
    if(tanquesCorregidosAyer.length){guardarSondasFijadas();guardarValoresSondasFijadas();}
    guardarSondasActuales();cantidadesPedido=calcularPedidoInicial();pintarPedido();
   }
+  const articulos=leerArticulosParte(texto,fechaParte);
+  if(articulos&&historial[keyDia])historial[keyDia]={...historial[keyDia],articulosTiendaParte:articulos};
   const margen=leerMargenCarburante(texto,fechaParte);
   if(margen!==null&&!Object.prototype.hasOwnProperty.call(correccionesMargen,keyDia)){margenesDiarios[keyDia]=margen;guardarMargenesDiarios();}
   else if(Object.prototype.hasOwnProperty.call(correccionesMargen,keyDia)){margenesDiarios[keyDia]=Number(correccionesMargen[keyDia]);guardarMargenesDiarios();}
