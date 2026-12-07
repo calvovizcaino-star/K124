@@ -519,6 +519,7 @@ header::after{left:0!important;right:0!important;width:100%!important}
 
 
 html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!important;margin:6px auto 36px!important}
+.barra-pestanas .pestana{position:relative;padding:7px 1px;font-size:clamp(9px,2.7vw,12px);line-height:1.2}.nav-icon{display:block;width:23px;height:23px;margin:0 auto 4px}.nav-icon svg{display:block;width:100%;height:100%}.pedido-activo .nav-icon:after{content:"";position:absolute;top:3px;left:calc(50% + 9px);width:8px;height:8px;border-radius:50%;background:#df7900;border:1px solid white}.objetivo-anual{padding:14px;border:1px solid #d5e5f6;background:#f3f8ff;border-radius:13px;margin:12px 0}.objetivo-titulo{display:flex;justify-content:space-between;gap:8px;color:#073b83}.objetivo-anual progress{display:block;width:100%;height:12px;margin:10px 0;accent-color:#12508f}.objetivo-anual small{color:#52647d}.centro-control .control-line{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #e2e8f0;font-size:13px}.centro-control .control-line:last-child{border:0}.control-line strong{text-align:right;color:#073b83}.control-line .control-alerta{color:#a65100}.anual-resumen .tarjeta:nth-child(2){grid-column:1/-1;background:#edf5ff;border-color:#c4e1ff;grid-row:1}.anual-resumen .tarjeta:nth-child(2) strong{font-size:clamp(25px,6vw,36px)}
 </style><script>if(window.self!==window.top)document.documentElement.classList.add("k124-embedded");</script>
 </head>
 <body>
@@ -582,6 +583,7 @@ html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!importa
  <p class="ayuda" id="notaHistorialCisternas"></p>
 </section>
 <div class="vista activa" id="vista-dia">
+ <section class="panel centro-control"><h2>Centro de control</h2><div class="control-line"><span>Existencias de carburante</span><strong id="controlStock">Sin lecturas</strong></div><div class="control-line"><span>Próxima descarga</span><strong id="controlPedido">Sin pedido guardado</strong></div><div class="control-line"><span>Estado de existencias</span><strong id="controlAviso">Pendiente de lectura</strong></div></section>
  <section class="panel" id="ultimoPanel">
   <h2>⛽ Ventas por día</h2>
   <p id="fechaUltimo" class="ayuda"></p>
@@ -651,6 +653,7 @@ html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!importa
   <p class="etiqueta-periodo" id="infoAno">Importa un parte diario con el resumen anual para cargar los datos.</p>
   <p class="etiqueta-periodo" id="estadoFuenteVentas" style="margin-top:-8px">Consultando K124 Ventas…</p>
   <div id="resumenAnual">
+   <div class="objetivo-anual" id="objetivoAnual" hidden><div class="objetivo-titulo"><strong>Objetivo anual</strong><strong id="objetivoPct">—</strong></div><progress id="objetivoBarra" max="100" value="0" aria-label="Objetivo anual alcanzado"></progress><small id="objetivoDetalle"></small></div>
    <div class="resumen anual-resumen">
     <div class="tarjeta"><span>Previsión anual</span><strong id="previsionAnual">—</strong><small>Litros</small></div>
     <div class="tarjeta"><span>Venta acumulada</span><strong id="ventaAnual">—</strong><small>Litros</small></div>
@@ -792,13 +795,13 @@ Selecciona la fecha prevista para completar el mensaje.</div>
 </div>
 
 <nav class="barra-pestanas" aria-label="Secciones de K124">
- <button class="pestana activa" data-vista="dia"><span class="emoji">⛽</span>Inicio</button>
- <button class="pestana" data-vista="mes"><span class="emoji">📅</span>Ventas mes</button>
+ <button class="pestana activa" data-vista="dia"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M3 21h14M6 6h6v6H6zM15 10h2l3 3v5a2 2 0 0 0 3 0v-8l-4-4"/></svg></span>Inicio</button>
+ <button class="pestana" data-vista="mes"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 15h2m4 0h2"/></svg></span>Ventas mes</button>
 
- <button class="pestana" data-vista="tienda"><span class="emoji">🛍️</span>Tienda mes</button>
- <button class="pestana" data-vista="ano"><span class="emoji">📊</span>Ventas año</button>
- <button class="pestana" data-vista="margen"><span class="emoji">💶</span>Margen</button>
- <button class="pestana" data-vista="pedidos"><span class="emoji">🚛</span>Pedidos</button></nav>
+ <button class="pestana" data-vista="tienda"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h16l1 13H3L4 8zM8 9V6a4 4 0 0 1 8 0v3"/></svg></span>Tienda mes</button>
+ <button class="pestana" data-vista="ano"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5m5 5V7m5 9V3"/></svg></span>Ventas año</button>
+ <button class="pestana" data-vista="margen"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="15" rx="3"/><path d="M3 9h18M16 14h2"/></svg></span>Margen</button>
+ <button class="pestana" data-vista="pedidos"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h13v13H2zM15 10h4l3 4v4h-7"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span>Pedidos</button></nav>
 
 <section class="panel">
  <h2>📄 Actualizar parte diario</h2>
@@ -1396,6 +1399,11 @@ function textoMensajePedido(){
  return lineas.join("\n");
 }
 function pintarSondasInicio(){
+ const stockValido=Array.isArray(sondasActuales)&&sondasActuales.length===6&&sondasActuales.every(t=>t.actual!==null&&t.actual!==undefined&&t.actual!==""&&Number.isFinite(Number(t.actual))&&Number(t.actual)>=0);
+ const stock=stockValido?sondasActuales.reduce((s,t)=>s+Number(t.actual),0):null;
+ $("controlStock").textContent=stock===null?"Sin lecturas completas":litrosFmt(stock)+" L";
+ $("controlAviso").textContent=stock===null?"Pendiente de lectura":stock<33000?"Posible pedido":"Por encima del umbral";
+ $("controlAviso").classList.toggle("control-alerta",stock!==null&&stock<33000);
  const caja=$("sondasInicio");
  if(!caja)return;
  caja.innerHTML="";
@@ -1478,6 +1486,8 @@ function pedidoAplicableAFecha(fechaParte,fechaPrevista){
  return dias===0||dias===1;
 }
 function pintarPedidoPendienteVisible(){
+ $("controlPedido").textContent=pedidoPendiente?fechaPedidoTextoDesde(pedidoPendiente.fecha)+" · "+litrosFmt((pedidoPendiente.litros||[]).reduce((a,b)=>a+Number(b||0),0))+" L":"Sin pedido guardado";
+ document.querySelector('.pestana[data-vista="pedidos"]').classList.toggle("pedido-activo",!!pedidoPendiente);
  const caja=$("pedidoPendienteVisible");if(!caja)return;
  caja.innerHTML="";
  if(!pedidoPendiente){caja.hidden=true;return}
@@ -1767,6 +1777,7 @@ function pintarVistas(){
  $("infoAno").textContent=anual?`Comparativa de previsiones y ventas reales de ${ano}.`:"Importa una vez el TXT del parte que contiene el resumen anual para cargar las cifras reales.";
  if(anual)pintarResumenAnual(anual);
  else{
+  $("objetivoAnual").hidden=true;
   ["previsionAnual","ventaAnual","cierreAnual","desviacionAnual","porcentajeAnual","diasTranscurridos","diasRestantes","litrosFaltan"].forEach(id=>$(id).textContent="—");
   $("mesesAnuales").innerHTML="";
   const meses=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -1839,6 +1850,9 @@ function pintarResumenAnual(a){
  $("diasTranscurridos").textContent=elapsed?fmt(elapsed):"—";
  $("diasRestantes").textContent=elapsed?fmt(annualDays-elapsed):"—";
  const target=Number(a.previstos);
+ const objetivoValido=target>0&&meses.some(m=>m.vendidos!==null)&&!k124VentasError;
+ $("objetivoAnual").hidden=!objetivoValido;
+ if(objetivoValido){const pct=vendidosAnuales/target*100;$("objetivoPct").textContent=pct.toLocaleString("es-ES",{maximumFractionDigits:1})+" %";$("objetivoBarra").value=Math.max(0,Math.min(100,pct));$("objetivoDetalle").textContent=fmt(vendidosAnuales)+" L de "+fmt(target)+" L";}
  $("desviacionAnual").textContent=projected!==null&&target>0?(projected-target>0?"+":"")+fmt(projected-target)+" L":"—";
  $("porcentajeAnual").textContent=projected!==null&&target>0?((projected-target)/target*100).toFixed(1).replace(".",",")+"%":"";
  $("litrosFaltan").textContent=target>0?fmt(Math.max(0,target-vendidosAnuales))+" L":"—";
