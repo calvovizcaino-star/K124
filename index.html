@@ -870,7 +870,7 @@ function k124SetReadOnly(readOnly){
 document.addEventListener("click",e=>{if(k124Admin)return;const el=e.target.closest("button,input,textarea");if(!el)return;if(el.id==="artBuscar"||el.closest("#k124CloudModal"))return;const allowed=el.id==="k124CloudAccess"||el.classList.contains("pestana")||["botonMenuResumen","abrirResumen","volverResumen","volverDesdeResumen","volverVentasDia","cerrarHistorialCisternas"].includes(el.id)||(el.hasAttribute("data-menu-action")&&["estadisticas","cisternas"].includes(el.dataset.menuAction));if(!allowed){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener("change",e=>{if(k124Admin)return;if(e.target.closest("#k124CloudModal")||e.target.matches("select"))return;e.stopImmediatePropagation();e.preventDefault()},true);
 function k124ShowModal(show){document.getElementById("k124CloudModal").classList.toggle("visible",show)}
-async function k124RefreshUI(){if(typeof pintarVistas==="function"){pintarVistas();pintarTienda();pintarMargen();pintarPedido();pintarUltimaGuardada();if(typeof leerLiquidacionesMensuales==="function"){liquidacionesMensuales=leerLiquidacionesMensuales();if(k124Admin&&!localStorage.getItem("k124_liquidacion_mensual_v1"))guardarLiquidacionesMensuales();pintarLiquidacionMensual()}}}
+async function k124RefreshUI(){if(typeof pintarVistas==="function"){pedidoPendiente=leerPedidoPendiente();pedidosHistorico=leerPedidosHistorico();entregasDiarias=leerEntregasDiarias();pintarVistas();pintarTienda();pintarMargen();pintarPedido();pintarUltimaGuardada();if(typeof leerLiquidacionesMensuales==="function"){liquidacionesMensuales=leerLiquidacionesMensuales();if(k124Admin&&!localStorage.getItem("k124_liquidacion_mensual_v1"))guardarLiquidacionesMensuales();pintarLiquidacionMensual()}}}
 async function k124StartCloud(){
  const status=document.getElementById("k124CloudStatus");
  try{
@@ -1122,7 +1122,7 @@ async function calcularVentasDesdeSondas(lecturas,keyDia){
   productos[mapa[t.tanque]]+=Math.max(0,venta);
  }
  entregasDiarias[keyDia]=entrega;guardarEntregasDiarias();
- if(usarPedido&&Object.values(entrega).some(n=>n>0)){const p=pedidoPendiente;pedidosHistorico=pedidosHistorico.map(h=>h.guardado===p.guardado?{...h,fechaLlegada:p.fechaLlegada||keyDia}:h);guardarPedidosHistorico();pedidoPendiente=null;guardarPedidoPendiente();pintarPedidoPendienteVisible();actualizarEstadoPedidoGuardado();pintarHistoricoPedidos()}
+ if((usarPedido||pedidoLlegado?.fechaLlegada===keyDia)&&Object.values(entrega).some(n=>n>0)){const p=pedidoPendiente;pedidosHistorico=pedidosHistorico.map(h=>h.guardado===p.guardado?{...h,fechaLlegada:p.fechaLlegada||keyDia}:h);guardarPedidosHistorico();pedidoPendiente=null;guardarPedidoPendiente();pintarPedidoPendienteVisible();actualizarEstadoPedidoGuardado();pintarHistoricoPedidos()}
  const total=productos.e+productos.e10+productos.g95+productos.g98;
  return {...productos,total,diferenciasSonda};
 }
@@ -1500,6 +1500,7 @@ function confirmarLlegadaPedido(){
  const hoy=valor("year")+"-"+valor("month")+"-"+valor("day");
  if(!confirm("¿Confirmar llegada del pedido el "+fechaPedidoTextoDesde(hoy)+"? Los litros se revisarán al importar el parte."))return;
  pedidoPendiente={...pedidoPendiente,fechaLlegada:hoy};
+ if(!pedidosHistorico.some(p=>p.guardado===pedidoPendiente.guardado))pedidosHistorico.unshift({...pedidoPendiente,id:pedidoPendiente.guardado});
  pedidosHistorico=pedidosHistorico.map(p=>p.guardado===pedidoPendiente.guardado?{...p,fechaLlegada:hoy}:p);
  guardarPedidoPendiente();guardarPedidosHistorico();pintarPedidoPendienteVisible();actualizarEstadoPedidoGuardado();pintarHistoricoPedidos();
 }
