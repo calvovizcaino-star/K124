@@ -1,0 +1,43 @@
+name: Dashboard access tests
+on:
+  push:
+    branches: [dashboard-acceso-ios]
+  pull_request:
+    paths: ['dashboard/index.html']
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import vm from 'node:vm';
+          const html=fs.readFileSync('dashboard/index.html','utf8');
+          const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+          fs.writeFileSync('/tmp/dashboard.mjs',script);
+          const nodes=new Map();
+          const $=id=>{if(!nodes.has(id))nodes.set(id,{hidden:false,value:'',options:[],textContent:'',innerHTML:'',append(){},addEventListener(){}});return nodes.get(id)};
+          const frame={dataset:{src:'../index.html'},src:'',removeAttribute(){}};
+          let session=null,rows=[],rendered=0;
+          const db={auth:{getSession:async()=>({data:{session}}),onAuthStateChange(){}},from:()=>({select:()=>({in:async()=>({data:rows})})})};
+          const context=vm.createContext({db,$,document:{querySelectorAll:()=>[frame],createElement:()=>({}),addEventListener(){}},setInterval(){},monthlyData:()=>[],render:()=>rendered++,renderStore(){},renderParts(){}});
+          vm.runInContext('let loading=false,shared={},salesHistory={},controlStoreData={},lastUpdated=null;',context);
+          const load=script.slice(script.indexOf('async function load(){'),script.indexOf('$("year").addEventListener("change",render)'));
+          const access=script.slice(script.indexOf('const gate=$("k124AccessGate")'),script.indexOf('$("k124AccessForm").addEventListener'));
+          vm.runInContext(load+access,context);
+          await vm.runInContext('startAccess()',context);
+          assert.equal($('k124Credentials').hidden,false);assert.equal(frame.src,'');
+          session={user:{id:'test'}};
+          rows=[{id:'principal',datos:{test:1}}];
+          Object.defineProperty($('error'),'firstChild',{value:{}});
+          await vm.runInContext('startAccess()',context);
+          assert.equal($('k124AccessGate').hidden,false);assert.equal(frame.src,'');assert.equal(rendered,0);
+          rows.push({id:'control_tienda',datos:{test:2}},{id:'historico_ventas',datos:{test:3}});
+          await vm.runInContext('startAccess()',context);
+          assert.equal($('k124AccessGate').hidden,true);assert.equal(frame.src,'../index.html');assert.equal(rendered,1);
+          assert.equal(vm.runInContext('shared.test+controlStoreData.test+salesHistory.test',context),6);
+          console.log('Access, incomplete data rejection and full hydration passed');
+          JS
+          node --check /tmp/dashboard.mjs
