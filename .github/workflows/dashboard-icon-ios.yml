@@ -1,0 +1,36 @@
+name: Generate dashboard iOS icons
+on:
+  push:
+    branches: [dashboard-icon-ios]
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+      - run: |
+          rsvg-convert -w 180 -h 180 dashboard/icon.svg -o dashboard/apple-touch-icon.png
+          rsvg-convert -w 192 -h 192 dashboard/icon.svg -o dashboard/icon-192.png
+          rsvg-convert -w 512 -h 512 dashboard/icon.svg -o dashboard/icon-512.png
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          p=Path('dashboard/index.html')
+          s=p.read_text()
+          import re
+          s=re.sub(r'<link rel="apple-touch-icon"[^>]*>', '<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=2">', s)
+          s=re.sub(r'<link rel="manifest"[^>]*>', '<link rel="manifest" href="./manifest.webmanifest?v=2">', s)
+          p.write_text(s)
+          p=Path('dashboard/manifest.webmanifest')
+          d=json.loads(p.read_text())
+          d['icons']=[{'src':f'./icon-{n}.png','sizes':f'{n}x{n}','type':'image/png','purpose':'any'} for n in (192,512)]
+          p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+'\n')
+          PY
+          file dashboard/*png
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dashboard
+          git commit -m "Use original Dashboard artwork as PNG for iOS"
+          git push
