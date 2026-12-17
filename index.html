@@ -1102,8 +1102,8 @@ async function calcularVentasDesdeSondas(lecturas,keyDia){
  const mapa={1:"e",2:"g95",3:"e10",4:"e",5:"g98",6:"g95"};
  const diferenciasSonda={};
  const hayIndicio=lecturas.some(t=>t.actual>=t.anterior&&!Object.prototype.hasOwnProperty.call(entrega,t.tanque));
- const pedidoLlegado=pedidoPendiente&&pedidoAplicableAFecha(keyDia,pedidoPendiente.fecha)?pedidoPendiente:null;
- const usarPedido=pedidoLlegado&&hayIndicio&&!Object.values(entrega).some(n=>n>0);
+ const pedidoLlegado=pedidoPendiente&&(pedidoPendiente.fechaLlegada?keyDia===pedidoPendiente.fechaLlegada:pedidoAplicableAFecha(keyDia,pedidoPendiente.fecha))?pedidoPendiente:null;
+ const usarPedido=pedidoLlegado&&(hayIndicio||pedidoLlegado.fechaLlegada===keyDia)&&!Object.values(entrega).some(n=>n>0);
  let revisar=hayIndicio;
  if(usarPedido){
   for(const t of lecturas)entrega[t.tanque]=Number(pedidoLlegado.litros?.[t.tanque-1]||0);
@@ -1122,7 +1122,7 @@ async function calcularVentasDesdeSondas(lecturas,keyDia){
   productos[mapa[t.tanque]]+=Math.max(0,venta);
  }
  entregasDiarias[keyDia]=entrega;guardarEntregasDiarias();
- if(usarPedido&&Object.values(entrega).some(n=>n>0)){pedidoPendiente=null;guardarPedidoPendiente();pintarPedidoPendienteVisible();actualizarEstadoPedidoGuardado()}
+ if(usarPedido&&Object.values(entrega).some(n=>n>0)){const p=pedidoPendiente;pedidosHistorico=pedidosHistorico.map(h=>h.guardado===p.guardado?{...h,fechaLlegada:p.fechaLlegada||keyDia}:h);guardarPedidosHistorico();pedidoPendiente=null;guardarPedidoPendiente();pintarPedidoPendienteVisible();actualizarEstadoPedidoGuardado();pintarHistoricoPedidos()}
  const total=productos.e+productos.e10+productos.g95+productos.g98;
  return {...productos,total,diferenciasSonda};
 }
@@ -1493,30 +1493,41 @@ function pedidoAplicableAFecha(fechaParte,fechaPrevista){
  const dias=Math.round((prevista-parte)/86400000);
  return dias===0||dias===1;
 }
+function confirmarLlegadaPedido(){
+ if(!k124Admin||!pedidoPendiente||pedidoPendiente.fechaLlegada)return;
+ const partes=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const valor=t=>partes.find(p=>p.type===t).value;
+ const hoy=valor("year")+"-"+valor("month")+"-"+valor("day");
+ if(!confirm("¿Confirmar llegada del pedido el "+fechaPedidoTextoDesde(hoy)+"? Los litros se revisarán al importar el parte."))return;
+ pedidoPendiente={...pedidoPendiente,fechaLlegada:hoy};
+ pedidosHistorico=pedidosHistorico.map(p=>p.guardado===pedidoPendiente.guardado?{...p,fechaLlegada:hoy}:p);
+ guardarPedidoPendiente();guardarPedidosHistorico();pintarPedidoPendienteVisible();actualizarEstadoPedidoGuardado();pintarHistoricoPedidos();
+}
 function pintarPedidoPendienteVisible(){
- $("controlPedido").textContent=pedidoPendiente?fechaPedidoTextoDesde(pedidoPendiente.fecha)+" · "+litrosFmt((pedidoPendiente.litros||[]).reduce((a,b)=>a+Number(b||0),0))+" L":"Sin pedido guardado";
+ $("controlPedido").textContent=pedidoPendiente?(pedidoPendiente.fechaLlegada?"Recibido: "+fechaPedidoTextoDesde(pedidoPendiente.fechaLlegada):fechaPedidoTextoDesde(pedidoPendiente.fecha))+" · "+litrosFmt((pedidoPendiente.litros||[]).reduce((a,b)=>a+Number(b||0),0))+" L":"Sin pedido guardado";
  document.querySelector('.pestana[data-vista="pedidos"]').classList.toggle("pedido-activo",!!pedidoPendiente);
  const caja=$("pedidoPendienteVisible");if(!caja)return;
  caja.innerHTML="";
  if(!pedidoPendiente){caja.hidden=true;return}
  caja.hidden=false;
- const titulo=document.createElement("strong");titulo.textContent="🟠 PEDIDO PENDIENTE DE LLEGADA";
+ const titulo=document.createElement("strong");titulo.textContent=pedidoPendiente.fechaLlegada?"PEDIDO RECIBIDO · PENDIENTE DE PARTE":"🟠 PEDIDO PENDIENTE DE LLEGADA";
  titulo.style.cssText="display:block;color:#8a4b08;font-size:14px;margin-bottom:5px";
- const fecha=document.createElement("div");fecha.textContent="Entrega prevista: "+fechaPedidoTextoDesde(pedidoPendiente.fecha);fecha.style.cssText="font-size:13px;font-weight:600;color:#334155;margin-bottom:5px";
+ const fecha=document.createElement("div");fecha.textContent="Entrega prevista: "+fechaPedidoTextoDesde(pedidoPendiente.fecha)+(pedidoPendiente.fechaLlegada?" · Llegada real: "+fechaPedidoTextoDesde(pedidoPendiente.fechaLlegada):"");fecha.style.cssText="font-size:13px;font-weight:600;color:#334155;margin-bottom:5px";
  const total=(pedidoPendiente.litros||[]).reduce((a,b)=>a+Number(b||0),0);
  const suma=document.createElement("div");suma.textContent="Total pedido: "+litrosFmt(total)+" L";suma.style.cssText="font-size:17px;font-weight:800;color:#073b83;margin-bottom:5px";
  const detalle=document.createElement("div");detalle.textContent=(pedidoPendiente.litros||[]).map((v,n)=>"T"+(n+1)+": "+litrosFmt(v)+" L").join(" · ");detalle.style.cssText="font-size:12px;line-height:1.5;color:#52647d";
- const aviso=document.createElement("div");aviso.textContent="Este pedido permanecerá aquí hasta que confirmes la descarga al importar el parte.";aviso.style.cssText="font-size:11px;color:#64748b;margin-top:7px";
- caja.append(titulo,fecha,suma,detalle,aviso);
+ const aviso=document.createElement("div");aviso.textContent=pedidoPendiente.fechaLlegada?"Llegada registrada. Los litros se confirmarán al importar el parte de ese día.":"Confirma la llegada cuando recibas la cisterna, incluso si se adelanta.";aviso.style.cssText="font-size:11px;color:#64748b;margin-top:7px";
+ caja.append(titulo,fecha,suma,detalle,aviso);if(k124Admin&&!pedidoPendiente.fechaLlegada){const b=document.createElement("button");b.type="button";b.className="principal";b.textContent="Ha llegado el pedido";b.style.marginTop="10px";b.addEventListener("click",confirmarLlegadaPedido);caja.append(b)}
 }
 function actualizarEstadoPedidoGuardado(){
  let estado=$("estadoPedidoGuardado");if(!estado)return;
- if(pedidoPendiente){estado.textContent=`Pedido guardado para el ${fechaPedidoTextoDesde(pedidoPendiente.fecha)}. Se conservará hasta confirmar la descarga.`;estado.className="mensaje exito"}
+ if(pedidoPendiente){estado.textContent=pedidoPendiente.fechaLlegada?`Llegada registrada el ${fechaPedidoTextoDesde(pedidoPendiente.fechaLlegada)}. Pendiente de incorporar al parte.`:`Pedido guardado para el ${fechaPedidoTextoDesde(pedidoPendiente.fecha)}. Se conservará hasta confirmar la descarga.`;estado.className="mensaje exito"}
  else{estado.textContent="No hay ningún pedido pendiente guardado.";estado.className="mensaje"}
  estado.style.display="block";
 }
 function fechaPedidoTextoDesde(v){if(!v)return "fecha sin indicar";const [a,m,d]=v.split("-");return `${d}/${m}/${a}`}
 function guardarPedidoPrevisto(){
+ if(pedidoPendiente?.fechaLlegada){alert("Hay un pedido recibido pendiente de incorporar al parte. Importa ese parte antes de guardar otro pedido.");return}
  const fecha=$("fechaPedido").value;
  if(!fecha){$("estadoPedidoGuardado").textContent="Selecciona primero la fecha prevista de entrega.";$("estadoPedidoGuardado").className="mensaje";$("estadoPedidoGuardado").style.display="block";return}
  const total=cantidadesPedido.reduce((s,v)=>s+Math.max(0,Math.round(Number(v)||0)),0);
@@ -1538,7 +1549,7 @@ function pintarHistoricoPedidos(){
  const descargasMes=fechasDescarga.filter(f=>f.slice(0,7)===mesSeleccionado).sort().reverse();
  html+='<h3 style="font-size:14px;margin-top:16px">Pedidos guardados</h3>';
  if(!pedidosMes.length)html+='<p class="ayuda">No hay pedidos guardados en este mes.</p>';
- pedidosMes.forEach(p=>{const total=(p.litros||[]).reduce((a,b)=>a+Number(b||0),0);html+='<div style="padding:10px 0;border-bottom:1px solid #ddd"><strong>'+fechaPedidoTextoDesde(p.fecha)+' · '+litrosFmt(total)+' L</strong><div class="ayuda">'+(p.litros||[]).map((v,n)=>'T'+(n+1)+': '+litrosFmt(v)+' L').join(' · ')+'</div>'+(k124Admin?'<button class="secundario" data-editar-pedido="'+p._indice+'" type="button">✏️ Editar pedido</button>':'')+'</div>'});
+ pedidosMes.forEach(p=>{const total=(p.litros||[]).reduce((a,b)=>a+Number(b||0),0);html+='<div style="padding:10px 0;border-bottom:1px solid #ddd"><strong>'+fechaPedidoTextoDesde(p.fecha)+(p.fechaLlegada?' · Recibido: '+fechaPedidoTextoDesde(p.fechaLlegada):'')+' · '+litrosFmt(total)+' L</strong><div class="ayuda">'+(p.litros||[]).map((v,n)=>'T'+(n+1)+': '+litrosFmt(v)+' L').join(' · ')+'</div>'+(k124Admin?'<button class="secundario" data-editar-pedido="'+p._indice+'" type="button">✏️ Editar pedido</button>':'')+'</div>'});
  html+='<h3 style="font-size:14px;margin-top:18px">Descargas registradas</h3>';
  if(!descargasMes.length)html+='<p class="ayuda">No hay descargas registradas en este mes.</p>';
  descargasMes.forEach(fecha=>{const vals=entregasDiarias[fecha]||{};const resumen=Object.keys(vals).sort((a,b)=>Number(a)-Number(b)).map(t=>'T'+t+': '+litrosFmt(vals[t])+' L').join(' · ');html+='<div style="padding:10px 0;border-bottom:1px solid #ddd"><strong>'+fechaPedidoTextoDesde(fecha)+'</strong><div class="ayuda">'+(resumen||'Sin litros indicados')+'</div>'+(k124Admin?'<button class="secundario" data-editar-descarga="'+fecha+'" type="button">✏️ Corregir descarga</button>':'')+'</div>'});
