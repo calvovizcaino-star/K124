@@ -145,9 +145,11 @@ body:has(#pane-daily.active){height:100vh;height:100dvh;min-height:0;display:fle
 body:has(#pane-daily.active)>header{flex-shrink:0}
 #pane-daily.active{flex:1;min-height:0;padding-bottom:0!important;overflow:hidden}
 #pane-daily.active #dailyFrame{display:block;height:100%!important;min-height:0!important}
-</style>
+#k124AccessGate{position:fixed;inset:0;z-index:2147483647;background:#f3f7fc;display:grid;place-items:center;padding:22px;overflow:auto}#k124AccessGate[hidden]{display:none}#k124AccessGate form{width:min(100%,390px);background:white;padding:25px;border:1px solid #dce6f2;border-radius:20px;box-shadow:0 10px 40px #073b8320}#k124AccessGate input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #073b83;border-radius:9px;margin:6px 0 15px;background:white}#k124AccessGate button{width:100%;background:#073b83;color:white;font-weight:700}#k124AccessGate img{width:72px;display:block;margin:0 auto 15px}#k124AccessGate h2{text-align:center}#k124AccessMessage{font-size:14px;min-height:22px;color:#073b83}#k124AccessGate label{font-size:13px;font-weight:600}</style>
 </head>
 <body>
+<div id="k124AccessGate" role="dialog" aria-modal="true" aria-labelledby="k124AccessTitle">
+<form id="k124AccessForm"><img src="./apple-touch-icon.png" alt="K124"><h2 id="k124AccessTitle">Acceso K124</h2><p id="k124AccessMessage" role="status">Comprobando sesión y cargando datos…</p><div id="k124Credentials" hidden><label for="k124Email">Correo electrónico</label><input id="k124Email" type="email" autocomplete="username" required><label for="k124Password">Contraseña</label><input id="k124Password" type="password" autocomplete="current-password" required><button id="k124Login" type="submit">Entrar</button></div><button id="k124Retry" type="button" hidden>Reintentar carga</button></form></div>
 
 <aside class="k124-sidebar" id="k124Sidebar">
  <div class="k124-sidebrand">K124 <small>GESTIÓN INTEGRAL</small></div>
@@ -177,10 +179,10 @@ body:has(#pane-daily.active)>header{flex-shrink:0}
  <button class="tab active" data-pane="fuel">Ventas carburante</button>
  <button class="tab" data-pane="store">Ventas tienda</button>
 </nav>
-<section id="pane-daily" class="pane active"><iframe id="dailyFrame" src="../index.html?v=507b8da3" title="Parte diario K124" loading="lazy"></iframe></section>
-<section id="pane-control" class="pane"><iframe id="controlFrame" src="../control-tienda/?v=f47b5de9" title="Control de tienda K124" loading="lazy"></iframe></section>
-<section id="pane-logista" class="pane"><iframe id="logistaFrame" src="../logista/" title="LOGISTA K124" loading="lazy"></iframe></section>
-<section id="pane-fuelhistory" class="pane"><iframe id="fuelHistoryFrame" src="https://calvovizcaino-star.github.io/Historico-Ventas-K124/?v=d0276d75" title="Histórico de ventas de carburante K124" loading="lazy"></iframe></section>
+<section id="pane-daily" class="pane active"><iframe id="dailyFrame" data-src="../index.html?v=507b8da3" title="Parte diario K124" loading="lazy"></iframe></section>
+<section id="pane-control" class="pane"><iframe id="controlFrame" data-src="../control-tienda/?v=f47b5de9" title="Control de tienda K124" loading="lazy"></iframe></section>
+<section id="pane-logista" class="pane"><iframe id="logistaFrame" data-src="../logista/" title="LOGISTA K124" loading="lazy"></iframe></section>
+<section id="pane-fuelhistory" class="pane"><iframe id="fuelHistoryFrame" data-src="https://calvovizcaino-star.github.io/Historico-Ventas-K124/?v=d0276d75" title="Histórico de ventas de carburante K124" loading="lazy"></iframe></section>
 <main class="pane" id="pane-parts">
  <div class="toolbar"><h1>Dashboard partes</h1><div class="filters"><select id="partsYear" aria-label="Año de los partes"></select></div></div>
  <p class="status">Resumen sencillo de los partes diarios guardados</p>
@@ -482,29 +484,47 @@ async function load(){
  if(loading)return;loading=true;
  $("status").textContent="Actualizando datos…";$("error").innerHTML="";
  try{
-  const {data,error}=await db.from("k124_datos").select("datos,updated_at").eq("id","principal").maybeSingle();
-  if(error)throw error;if(!data?.datos)throw new Error("No hay datos compartidos disponibles.");
-  shared=data.datos;lastUpdated=data.updated_at;
-  renderParts();
-  const results=await Promise.allSettled([
-   db.from("k124_datos").select("datos").eq("id","control_tienda").maybeSingle(),
-   db.from("k124_datos").select("datos").eq("id","historico_ventas").maybeSingle()
-  ]);
-  const warnings=[];
-  const valid=x=>x.status==="fulfilled"&&!x.value.error&&x.value.data?.datos;
-  if(valid(results[0]))controlStoreData=results[0].value.data.datos;else warnings.push("Ventas Tienda no disponible");
-  if(valid(results[1]))salesHistory=results[1].value.data.datos;else warnings.push("Ventas Carburantes no disponible");
+  const {data,error}=await db.from("k124_datos").select("id,datos,updated_at").in("id",["principal","control_tienda","historico_ventas"]);
+  if(error)throw error;
+  const rows=new Map((data||[]).map(row=>[row.id,row]));
+  for(const id of ["principal","control_tienda","historico_ventas"]){if(!rows.get(id)?.datos||!Object.keys(rows.get(id).datos).length)throw new Error("No se pudieron cargar todos los datos de K124. Reintenta la conexión.");}
+  shared=rows.get("principal").datos;lastUpdated=rows.get("principal").updated_at;
+  controlStoreData=rows.get("control_tienda").datos;salesHistory=rows.get("historico_ventas").datos;
   const years=[...new Set([...monthlyData().map(x=>x.month.slice(0,4)),String(new Date().getFullYear())])].sort().reverse();
   const old=$("year").value;$("year").innerHTML="";
   years.forEach(y=>{const o=document.createElement("option");o.value=y;o.textContent=y;$("year").append(o)});
   $("year").value=years.includes(old)?old:years[0];
   if(![...$("month").options].some(o=>o.value===$("month").value))$("month").value="all";
-  $("status").textContent=warnings.length?"Parte conectado · "+warnings.join(" · "):"Conectado · actualización automática cada minuto";
+  $("status").textContent="Conectado · todos los datos cargados";
   $("updated").textContent="Última sincronización: "+(lastUpdated?new Date(lastUpdated).toLocaleString("es-ES"):"sin fecha");
-  render();renderStore();renderParts();
- }catch(e){$("status").textContent="No se pudo conectar con los datos";$("error").innerHTML='<div class="error"></div>';$("error").firstChild.textContent=e.message||"Error de conexión"}finally{loading=false}
+  render();renderStore();renderParts();return true;
+ }catch(e){$("status").textContent="No se pudo conectar con los datos";$("error").innerHTML='<div class="error"></div>';$("error").firstChild.textContent=e.message||"Error de conexión";return false}finally{loading=false}
 }
 $("year").addEventListener("change",render);$("month").addEventListener("change",render);$("refresh").addEventListener("click",load);
-await load();setInterval(load,60000);
+const gate=$("k124AccessGate"),credentials=$("k124Credentials"),accessMessage=$("k124AccessMessage"),retry=$("k124Retry");
+let accessReady=false,starting=false;
+function requestLogin(message){gate.hidden=false;credentials.hidden=false;retry.hidden=true;accessMessage.textContent=message;}
+async function startAccess(){
+ if(starting)return;starting=true;
+ credentials.hidden=true;retry.hidden=true;accessMessage.textContent="Cargando carburante, tienda y márgenes…";
+ try{
+  const {data,error}=await db.auth.getSession();if(error)throw error;
+  if(!data.session){requestLogin("Accede con tu cuenta de K124.");return}
+  if(!await load()){gate.hidden=false;retry.hidden=false;accessMessage.textContent="No se han podido cargar todos los datos. Comprueba la conexión o vuelve a iniciar sesión.";credentials.hidden=false;return}
+  if(!accessReady){document.querySelectorAll("iframe[data-src]").forEach(frame=>{frame.src=frame.dataset.src});accessReady=true;}
+  gate.hidden=true;
+ }catch(e){gate.hidden=false;retry.hidden=false;credentials.hidden=false;accessMessage.textContent="No se pudo conectar. Reintenta o inicia sesión."}
+ finally{starting=false;}
+}
+$("k124AccessForm").addEventListener("submit",async e=>{
+ e.preventDefault();const button=$("k124Login");button.disabled=true;accessMessage.textContent="Verificando acceso…";
+ try{const {error}=await db.auth.signInWithPassword({email:$("k124Email").value.trim(),password:$("k124Password").value});if(error){requestLogin("No se pudo iniciar sesión. Revisa correo y contraseña.");return} $("k124Password").value="";await startAccess();}
+ catch(e){requestLogin("No se pudo conectar. Inténtalo de nuevo.");}finally{button.disabled=false;}
+});
+retry.addEventListener("click",startAccess);
+db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){accessReady=false;document.querySelectorAll("iframe[data-src]").forEach(frame=>frame.removeAttribute("src"));shared={};salesHistory={};controlStoreData={};requestLogin("Sesión cerrada. Vuelve a acceder a K124.");}});
+await startAccess();
+setInterval(()=>{if(accessReady)load();},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(accessReady)load();else startAccess();}});
 </script>
 </body></html>
