@@ -232,6 +232,7 @@ body:has(#pane-daily.active)>header{flex-shrink:0}
  </section>
  <section class="card section"><h2>Detalle diario</h2><div class="store-table"><table><thead><tr><th>Día</th><th>Ventas</th><th>Efectivo</th><th>Tarjeta</th></tr></thead><tbody id="storeRows"></tbody></table></div></section>
 </main>
+<script defer src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
 const URL="https://nkbmgtffoxwyfbeznver.supabase.co";
@@ -284,7 +285,23 @@ function monthlyData(){
  Object.entries(deliveries).forEach(([k,v])=>{if(/^\d{4}-\d{2}-\d{2}$/.test(k)){const x=ensure(k.slice(0,7));if(v&&typeof v==="object")x.delivery+=Object.values(v).reduce((s,n)=>s+Number(n||0),0)}});
  return Object.values(map).sort((a,b)=>a.month.localeCompare(b.month));
 }
+const chartObservers=new Map();
+function enhancedBars(id,items,key,kind){
+ const el=$(id),lib=window.echarts;
+ if(!lib||!el)return false;
+ try{
+  let chart=lib.getInstanceByDom(el);
+  if(!items.length){if(chart)chart.dispose();chartObservers.get(id)?.disconnect();chartObservers.delete(id);return false}
+  if(!chart){el.innerHTML="";chart=lib.init(el,null,{renderer:"svg"});}
+  const money=key!=="liters", format=v=>money?euro(v):num(v)+" L";
+  const labels=items.map(x=>monthNames[Number(x.month.slice(5,7))-1]);
+  chart.setOption({animation:false,grid:{left:8,right:12,top:25,bottom:12,containLabel:true},tooltip:{trigger:"axis",confine:true,renderMode:"richText",formatter:p=>p[0].name+": "+format(p[0].value)},xAxis:{type:"category",data:labels,axisLabel:{color:"#152644",interval:0,fontSize:10}},yAxis:{type:"value",axisLabel:{color:"#152644",fontSize:10,formatter:v=>num(v)},splitLine:{lineStyle:{color:"#dce6f2"}}},series:[{type:"bar",data:items.map(x=>Number(x[key]||0)),barMaxWidth:34,itemStyle:{color:kind==="orange"?"#ff7900":"#0879df",borderRadius:[5,5,0,0]}}]},true);
+  if(!chartObservers.has(id)&&typeof ResizeObserver!=="undefined"){const observer=new ResizeObserver(()=>{if(el.clientWidth&&el.clientHeight&&!chart.isDisposed())chart.resize()});observer.observe(el);chartObservers.set(id,observer)}
+  return true;
+ }catch(e){lib.getInstanceByDom(el)?.dispose();chartObservers.get(id)?.disconnect();chartObservers.delete(id);return false}
+}
 function drawBars(id,items,key,kind="blue"){
+ if(enhancedBars(id,items,key,kind))return;
  const el=$(id);el.innerHTML="";
  const max=Math.max(1,...items.map(x=>Number(x[key]||0)));
  if(!items.length){el.innerHTML='<div class="empty">No hay datos para este periodo</div>';return}
