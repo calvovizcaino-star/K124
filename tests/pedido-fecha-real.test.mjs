@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const extract=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+test('arrival date, early receipt, reconciliation and duplicate prevention',async()=>{
+ const context=vm.createContext({Intl,Date,confirm:()=>true,litrosFmt:String,fechaPedidoTextoDesde:String,pintarPedidoPendienteVisible(){},actualizarEstadoPedidoGuardado(){},pintarHistoricoPedidos(){},guardarPedidoPendiente(){},guardarPedidosHistorico(){},guardarEntregasDiarias(){},historial:{},pedirLitrosDescarga:async(_,x)=>x,k124Admin:true,pedidoPendiente:{fecha:'2099-12-30',guardado:'test',litros:[2000,0,0,0,0,0]},pedidosHistorico:[{guardado:'test',fecha:'2099-12-30'}],entregasDiarias:{}});
+ vm.runInContext(extract('function fechaISOaUTC(','function pintarPedidoPendienteVisible(){')+extract('async function calcularVentasDesdeSondas(','function filaConCorreccionDiaria('),context);
+ context.confirmarLlegadaPedido();
+ const day=context.pedidoPendiente.fechaLlegada;
+ assert.equal(day,new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()));
+ assert.equal(context.pedidosHistorico[0].fecha,'2099-12-30');
+ assert.equal(context.pedidosHistorico[0].fechaLlegada,day);
+ context.confirmarLlegadaPedido();
+ const readings=[{tanque:1,producto:'Diesel',anterior:5000,actual:6500}];
+ assert.equal((await context.calcularVentasDesdeSondas(readings,day)).total,500);
+ assert.equal(context.pedidoPendiente,null);
+ assert.equal((await context.calcularVentasDesdeSondas(readings,day)).total,500);
+ assert.equal(context.entregasDiarias[day][1],2000);
+});
