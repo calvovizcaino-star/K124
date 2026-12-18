@@ -146,11 +146,49 @@ body:has(#pane-daily.active)>header{flex-shrink:0}
 #pane-daily.active{flex:1;min-height:0;padding-bottom:0!important;overflow:hidden}
 #pane-daily.active #dailyFrame{display:block;height:100%!important;min-height:0!important}
 #k124AccessGate{position:fixed;inset:0;z-index:2147483647;background:#f3f7fc;display:grid;place-items:center;padding:22px;overflow:auto}#k124AccessGate[hidden]{display:none}#k124AccessGate form{width:min(100%,390px);background:white;padding:25px;border:1px solid #dce6f2;border-radius:20px;box-shadow:0 10px 40px #073b8320}#k124AccessGate input{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #073b83;border-radius:9px;margin:6px 0 15px;background:white}#k124AccessGate button{width:100%;background:#073b83;color:white;font-weight:700}#k124AccessGate img{width:72px;display:block;margin:0 auto 15px}#k124AccessGate h2{text-align:center}#k124AccessMessage{font-size:14px;min-height:22px;color:#073b83}#k124AccessGate label{font-size:13px;font-weight:600}</style>
+<style id="k124SecurityStyles">
+#k124SecurityOpen{display:block;width:100%;text-align:left;background:#ffffff12;color:white;border:1px solid #ffffff38;margin-top:8px;padding:12px;border-radius:10px;font-weight:650}
+#k124SecurityDialog{width:min(92vw,420px);max-height:88dvh;overflow:auto;border:1px solid #dce6f2;border-radius:18px;padding:20px;color:#152644;background:white;box-shadow:0 12px 55px #041b4680}
+#k124SecurityDialog::backdrop{background:#041b4699}
+#k124SecurityDialog h2{color:#073b83;margin:0 0 12px;font-size:23px}
+#k124SecurityDialog p{font-size:13px;line-height:1.45;color:#64748b}
+#k124SecurityDialog label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+#k124SecurityDialog input{width:100%;border:1px solid #a7bdd7;background:white;color:#152644;border-radius:9px;padding:11px;font-size:16px}
+#k124SecurityDialog button{font-size:14px;cursor:pointer}
+#k124SecurityDialog .security-primary{display:block;width:100%;margin-top:16px;background:#073b83;color:white;font-weight:700}
+#k124SecurityDialog .security-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+#k124SecurityDialog [hidden]{display:none!important}
+#k124SecurityStatus{min-height:20px;font-weight:600;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <div id="k124AccessGate" role="dialog" aria-modal="true" aria-labelledby="k124AccessTitle">
 <form id="k124AccessForm"><img src="./apple-touch-icon.png" alt="K124"><h2 id="k124AccessTitle">Acceso K124</h2><p id="k124AccessMessage" role="status">Comprobando sesión y cargando datos…</p><div id="k124Credentials" hidden><label for="k124Email">Correo electrónico</label><input id="k124Email" type="email" autocomplete="username" required><label for="k124Password">Contraseña</label><input id="k124Password" type="password" autocomplete="current-password" required><button id="k124Login" type="submit">Entrar</button></div><button id="k124Retry" type="button" hidden>Reintentar carga</button></form></div>
 
+<dialog id="k124SecurityDialog" aria-labelledby="k124SecurityTitle">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><h2 id="k124SecurityTitle">Seguridad</h2><button id="k124SecurityClose" type="button" aria-label="Cerrar">✕</button></div>
+ <form id="k124SecurityUnlock">
+  <label for="k124SecurityCode">Código de acceso al apartado</label>
+  <input id="k124SecurityCode" type="password" autocomplete="off" required>
+  <button class="security-primary" type="submit">Entrar</button>
+ </form>
+ <form id="k124SecurityChange" hidden>
+  <label for="k124SecurityEmail">Usuario</label>
+  <input id="k124SecurityEmail" type="email" autocomplete="username" readonly>
+  <div class="security-actions"><button type="button" id="k124SecurityCopyEmail">Copiar usuario</button></div>
+  <p>La contraseña anterior no se puede recuperar. Establece una nueva y guárdala en Contraseñas del iPhone.</p>
+  <label for="k124SecurityNew">Nueva contraseña</label>
+  <input id="k124SecurityNew" type="password" autocomplete="new-password" minlength="12" required>
+  <div class="security-actions"><button id="k124SecurityEye" type="button" aria-pressed="false">Mostrar</button><button id="k124SecurityCopy" type="button">Copiar contraseña</button></div>
+  <label for="k124SecurityConfirm">Repetir contraseña</label>
+  <input id="k124SecurityConfirm" type="password" autocomplete="new-password" minlength="12" required>
+  <div class="security-actions"><button id="k124SecuritySend" type="button">Solicitar código por correo</button></div>
+  <div id="k124SecurityNonceWrap" hidden><label for="k124SecurityNonce">Código recibido por correo</label><input id="k124SecurityNonce" autocomplete="one-time-code" inputmode="numeric"></div>
+  <button id="k124SecuritySave" class="security-primary" type="submit">Guardar nueva contraseña</button>
+  <p>El código del apartado es un bloqueo visual. El cambio requiere tu sesión de K124 y las comprobaciones de Supabase.</p>
+ </form>
+ <p id="k124SecurityStatus" role="status" aria-live="polite"></p>
+</dialog>
 <aside class="k124-sidebar" id="k124Sidebar">
  <div class="k124-sidebrand">K124 <small>GESTIÓN INTEGRAL</small></div>
  <div class="k124-navlabel">MENÚ PRINCIPAL</div>
@@ -162,6 +200,7 @@ body:has(#pane-daily.active)>header{flex-shrink:0}
  <div class="k124-navlabel">INFORMES Y ESTADÍSTICAS</div>
  <button class="tab" data-pane="parts"><span class="navico">▥</span>Dashboard partes</button>
  <button class="tab" data-pane="store"><span class="navico">€</span>Ventas tienda</button>
+ <button id="k124SecurityOpen" type="button">⚙ Seguridad</button>
  <div class="k124-sidefoot">K124 SL · Gestión de estación<br>Datos compartidos y módulos conectados</div>
 </aside>
 <div class="k124-scrim" id="k124Scrim"></div>
@@ -523,6 +562,97 @@ $("k124AccessForm").addEventListener("submit",async e=>{
 });
 retry.addEventListener("click",startAccess);
 db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){accessReady=false;document.querySelectorAll("iframe[data-src]").forEach(frame=>frame.removeAttribute("src"));shared={};salesHistory={};controlStoreData={};requestLogin("Sesión cerrada. Vuelve a acceder a K124.");}});
+
+// Seguridad: el código de sección es solo un bloqueo visual; Supabase autentica al usuario.
+const securityDialog=$("k124SecurityDialog");
+const securityStatus=$("k124SecurityStatus");
+const securityUnlock=$("k124SecurityUnlock");
+const securityChange=$("k124SecurityChange");
+const securityNew=$("k124SecurityNew");
+const securityConfirm=$("k124SecurityConfirm");
+const securityEye=$("k124SecurityEye");
+const securityAccountHash="0cb30c7e21b907362bc8ae517f9a85a549511794193137eb48c499121b62590d";
+async function securityHash(value){const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,"0")).join("");}
+let securityBusy=false;
+function securityMessage(message){securityStatus.textContent=message;}
+function securityReset(){
+ securityUnlock.reset();securityChange.reset();securityUnlock.hidden=false;securityChange.hidden=true;
+ $("k124SecurityEmail").value="";$("k124SecurityNonceWrap").hidden=true;
+ securityNew.type="password";securityConfirm.type="password";securityEye.textContent="Mostrar";securityEye.setAttribute("aria-pressed","false");
+ securityMessage("");
+}
+async function securityUser(){
+ const {data,error}=await db.auth.getUser();
+ if(error||!data?.user)throw new Error("Tu sesión no está disponible. Vuelve a entrar en K124.");
+ if(await securityHash((data.user.email||"").toLowerCase())!==securityAccountHash)throw new Error("Este apartado está reservado a la cuenta personal de K124.");
+ return data.user;
+}
+function securitySetBusy(value){
+ securityBusy=value;
+ securityDialog.querySelectorAll("button").forEach(button=>button.disabled=value);
+}
+$("k124SecurityOpen").addEventListener("click",()=>{
+ document.body.classList.remove("menu-open");securityReset();securityDialog.showModal();
+});
+$("k124SecurityClose").addEventListener("click",()=>securityDialog.close());
+securityDialog.addEventListener("cancel",e=>{if(securityBusy)e.preventDefault();});
+securityDialog.addEventListener("close",securityReset);
+securityUnlock.addEventListener("submit",async e=>{
+ e.preventDefault();if(securityBusy)return;
+ securitySetBusy(true);
+ try{
+  const code=$("k124SecurityCode").value;
+  $("k124SecurityCode").value="";
+  const hex=await securityHash(code);
+  if(hex!=="74ae14eda9a26c22b3254198ac130a0644abaa9de32d12abda34e64615169450"){securityMessage("Código incorrecto.");return;}
+  const user=await securityUser();
+  $("k124SecurityEmail").value=user.email;securityUnlock.hidden=true;securityChange.hidden=false;securityMessage("");
+ }catch(e){securityMessage(e.message||"No se pudo verificar el acceso.");}finally{securitySetBusy(false);}
+});
+securityEye.addEventListener("click",()=>{
+ const visible=securityNew.type==="password";
+ securityNew.type=visible?"text":"password";securityConfirm.type=visible?"text":"password";
+ securityEye.textContent=visible?"Ocultar":"Mostrar";securityEye.setAttribute("aria-pressed",String(visible));
+});
+async function securityCopy(value,label){
+ if(!value){securityMessage("Introduce primero la contraseña nueva.");return;}
+ try{await navigator.clipboard.writeText(value);securityMessage(label+" copiado.");}
+ catch{securityMessage("No se pudo copiar. Mantén pulsado el campo para copiarlo manualmente.");}
+}
+$("k124SecurityCopyEmail").addEventListener("click",()=>securityCopy($("k124SecurityEmail").value,"Usuario"));
+$("k124SecurityCopy").addEventListener("click",()=>securityCopy(securityNew.value,"Contraseña"));
+$("k124SecuritySend").addEventListener("click",async()=>{
+ if(securityBusy)return;securitySetBusy(true);
+ try{
+  await securityUser();
+  const {error}=await db.auth.reauthenticate();if(error)throw error;
+  $("k124SecurityNonceWrap").hidden=false;
+  securityMessage("Código solicitado. Revisa tu correo.");
+ }catch(e){securityMessage("No se pudo solicitar el código. "+(e.message||"Inténtalo más tarde."));}
+ finally{securitySetBusy(false);}
+});
+securityChange.addEventListener("submit",async e=>{
+ e.preventDefault();if(securityBusy)return;
+ const password=securityNew.value;
+ if(password.length<12){securityMessage("Introduce al menos 12 caracteres.");return;}
+ if(password!==securityConfirm.value){securityMessage("Las contraseñas no coinciden.");return;}
+ securitySetBusy(true);
+ try{
+  await securityUser();
+  const attrs={password};const nonce=$("k124SecurityNonce").value.trim();if(nonce)attrs.nonce=nonce;
+  const {error}=await db.auth.updateUser(attrs);
+  if(error){
+   if(error.code==="reauthentication_needed"||error.code==="reauthentication_not_valid"){$("k124SecurityNonceWrap").hidden=false;securityMessage("Solicita el código por correo e introdúcelo para confirmar el cambio.");return;}
+   if(error.code==="same_password"){securityMessage("Elige una contraseña distinta de la anterior.");return;}
+   throw error;
+  }
+  securityNew.value="";securityConfirm.value="";$("k124SecurityNonce").value="";$("k124SecurityNonceWrap").hidden=true;
+  securityNew.type="password";securityConfirm.type="password";securityEye.textContent="Mostrar";securityEye.setAttribute("aria-pressed","false");
+  securityMessage("Contraseña cambiada correctamente. Utiliza la nueva también en Scriptable.");
+ }catch(e){securityMessage("No se pudo cambiar la contraseña. "+(e.message||"Inténtalo de nuevo."));}
+ finally{securitySetBusy(false);}
+});
+
 await startAccess();
 setInterval(()=>{if(accessReady)load();},60000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(accessReady)load();else startAccess();}});
