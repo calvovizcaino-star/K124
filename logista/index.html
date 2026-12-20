@@ -276,6 +276,7 @@ header.top.k124-header{margin:0 0 0 calc(50% - 50vw)!important}
  <h2>Copias de seguridad</h2>
  <p class="muted">Guarda una copia de todos tus albaranes o recupera una copia anterior.</p>
  <button class="backup-action" id="exportBackup">⬇️ Descargar copia de seguridad</button>
+ <button class="backup-action hidden" id="exportResetBackup">⬇️ Descargar copia anterior al reinicio</button>
  <label class="backup-action restore-label">⬆️ Restaurar copia de seguridad<input id="importBackup" type="file" accept=".json,application/json"></label>
  <p class="muted">La copia incluye albaranes pendientes y pagados.</p>
 </section>
@@ -285,61 +286,88 @@ header.top.k124-header{margin:0 0 0 calc(50% - 50vw)!important}
 const $=x=>document.getElementById(x),fmt=n=>Number(n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const SUPABASE_URL="https://nkbmgtffoxwyfbeznver.supabase.co";
 const SUPABASE_KEY="sb_publishable_8uTKDFTAGjEDxghIYDG5ng_OT8L26R_";
-const cloudDb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
-let data=JSON.parse(localStorage.getItem('logista_docs')||'[]');
-if(!localStorage.getItem('logista_docs_backup_before_cloud'))localStorage.setItem('logista_docs_backup_before_cloud',JSON.stringify(data));
-let cloudReady=false,cloudSaving=false,cloudSaveQueued=false;
-function recordKey(x){return x?.id!=null?'id:'+x.id:'doc:'+cleanNumber(x?.n)+'|'+(x?.due||'')+'|'+Number(x?.total||0)}
-function mergeRecords(primary,secondary){
- const out=[],seen=new Set();
- for(const x of [...(primary||[]),...(secondary||[])]){
-  if(!x||typeof x!=='object')continue;
-  const k=recordKey(x);if(seen.has(k))continue;seen.add(k);out.push(x);
+const CLOUD_ID='logista';
+const RESET_VERSION='2026-12-20-v1';
+const RESET_KEY='logista_reset_version',BACKUP_KEY='logista_docs_backup_before_reset_20261220',OPS_KEY='logista_pending_changes_v1';
+// Usar la sesión existente de K124, manteniendo las políticas de acceso de Supabase.
+const cloudDb=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+function localJSON(key,fallback){try{const x=JSON.parse(localStorage.getItem(key)||'null');return x??fallback}catch(e){return fallback}}
+let data=localJSON('logista_docs',[]);
+if(!Array.isArray(data))data=[];
+let pendingOps=localJSON(OPS_KEY,[]);
+if(!Array.isArray(pendingOps))pendingOps=[];
+let resetError=null;
+try{
+ if(localStorage.getItem(RESET_KEY)!==RESET_VERSION){
+  if(data.length&&!localStorage.getItem(BACKUP_KEY))localStorage.setItem(BACKUP_KEY,JSON.stringify({app:'LOGISTA',version:1,createdAt:new Date().toISOString(),data}));
+  localStorage.setItem('logista_docs','[]');
+  localStorage.setItem(OPS_KEY,'[]');
+  localStorage.setItem(RESET_KEY,RESET_VERSION);
+  data=[];pendingOps=[];
  }
- return out;
-}
+}catch(e){resetError=e;console.error('No se pudo completar el reinicio local de LOGISTA',e)}
+let cloudReady=false,cloudSaving=false,cloudSaveQueued=false,cloudLoading=false;
+function recordKey(x){return x?.id!=null?'id:'+x.id:'doc:'+cleanNumber(x?.n)+'|'+(x?.due||'')+'|'+Number(x?.total||0)}
 function saveLocal(){localStorage.setItem('logista_docs',JSON.stringify(data))}
+function saveOps(){localStorage.setItem(OPS_KEY,JSON.stringify(pendingOps))}
+function applyOps(remote,ops){
+ const result=new Map((remote||[]).map(x=>[recordKey(x),x]));
+ for(const op of ops){if(op.record===null)result.delete(op.key);else result.set(op.key,op.record)}
+ return [...result.values()].sort((a,b)=>(Number(b.id)||0)-(Number(a.id)||0));
+}
+function trackChanges(){
+ const previous=localJSON('logista_docs',[]),before=new Map((Array.isArray(previous)?previous:[]).map(x=>[recordKey(x),x])),after=new Map(data.map(x=>[recordKey(x),x]));
+ const changes=[];
+ for(const [key,record] of after){if(JSON.stringify(before.get(key))!==JSON.stringify(record))changes.push({key,record:JSON.parse(JSON.stringify(record))})}
+ for(const key of before.keys()){if(!after.has(key))changes.push({key,record:null})}
+ for(const op of changes){pendingOps=pendingOps.filter(x=>x.key!==op.key);pendingOps.push(op)}
+ saveOps();
+}
+function showSync(message){const status=$('syncStatus');if(status)status.textContent=message}
+async function cloudRow(){
+ const {data:row,error}=await cloudDb.from('k124_datos').select('datos,updated_at').eq('id',CLOUD_ID).single();
+ if(error)throw error;
+ if(row?.datos?.logista_reset_version!==RESET_VERSION||!Array.isArray(row.datos.logista_docs))throw new Error('No se pudo verificar el registro de Logista');
+ return row;
+}
 async function syncCloud(){
- if(!cloudDb||!cloudReady)return;
- if(cloudSaving){cloudSaveQueued=true;return}
+ if(!cloudDb||resetError)return;
+ if(!cloudReady){showSync('Guardado en este dispositivo · pendiente de nube');return;}
+ if(cloudSaving||cloudLoading){cloudSaveQueued=true;return}
+ if(!pendingOps.length){showSync('Sincronizado con la nube');return;}
  cloudSaving=true;
  try{
-  const {data:row,error:readError}=await cloudDb.from('k124_datos').select('datos').eq('id','principal').single();
-  if(readError)throw readError;
-  const payload=row?.datos&&typeof row.datos==='object'?row.datos:{};
-  const {error}=await cloudDb.from('k124_datos').update({datos:{...payload,logista_docs:data},updated_at:new Date().toISOString()}).eq('id','principal');
-  if(error)throw error;
-  const status=$('syncStatus');if(status)status.textContent='Sincronizado con la nube';
- }catch(e){
-  console.warn('LOGISTA: no se pudo sincronizar con Supabase',e);
-  const status=$('syncStatus');if(status)status.textContent='Error al guardar en nube: '+(e.message||e.code||'error desconocido');
- }finally{
-  cloudSaving=false;
-  if(cloudSaveQueued){cloudSaveQueued=false;syncCloud()}
- }
+  let saved=false;
+  for(let attempt=0;attempt<3;attempt++){
+   const row=await cloudRow(),sending=pendingOps.slice();
+   if(!sending.length){saved=true;break;}
+   const next=applyOps(row.datos.logista_docs,sending);
+   const {data:updated,error}=await cloudDb.from('k124_datos').update({datos:{...row.datos,logista_docs:next},updated_at:new Date().toISOString()}).eq('id',CLOUD_ID).eq('updated_at',row.updated_at).select('id').maybeSingle();
+   if(error)throw error;
+   if(!updated)continue;
+   pendingOps=pendingOps.filter(op=>!sending.includes(op));
+   saveOps();data=applyOps(next,pendingOps);saveLocal();draw();saved=true;break;
+  }
+  if(!saved)throw new Error('Cambios simultáneos. Se volverá a intentar al conectar.');
+  showSync(pendingOps.length?'Guardado local · pendiente de sincronizar':'Sincronizado con la nube');
+ }catch(e){console.warn('LOGISTA: no se pudo sincronizar',e);showSync('Guardado local · error de sincronización')}
+ finally{cloudSaving=false;if(cloudSaveQueued){cloudSaveQueued=false;if(pendingOps.length)syncCloud()}}
 }
 async function initializeCloud(){
- const status=$('syncStatus');
- if(status)status.textContent='Conectando con la nube…';
- if(!cloudDb){if(status)status.textContent='Modo local';$('manualAdd').disabled=false;draw();return}
+ if(resetError){showSync('No se pudo crear la copia local. Reinicio detenido.');draw();return;}
+ if(!cloudDb){showSync('Modo local · pendiente de conexión');$('manualAdd').disabled=false;draw();return}
+ if(cloudLoading||cloudSaving)return;
+ cloudLoading=true;showSync('Conectando con la nube…');
  try{
-  const {data:row,error}=await cloudDb.from('k124_datos').select('datos').eq('id','principal').single();
-  if(error)throw error;
-  const payload=row?.datos&&typeof row.datos==='object'?row.datos:{};
-  const local=Array.isArray(data)?data:[];
-  const remote=Array.isArray(payload.logista_docs)?payload.logista_docs:[];
-  data=mergeRecords(remote,local);
-  saveLocal();
-  cloudReady=true;
-  if(data.length!==remote.length)await syncCloud();
-  else if(status)status.textContent='Sincronizado con la nube';
- }catch(e){
-  console.warn('LOGISTA: no se pudo cargar la nube',e);
-  if(status)status.textContent='Error de conexión: '+(e.message||e.code||'error desconocido');
- }
- $('manualAdd').disabled=false;
- draw();
+  const row=await cloudRow();
+  data=applyOps(row.datos.logista_docs,pendingOps);saveLocal();cloudReady=true;
+  showSync(pendingOps.length?'Pendiente de sincronizar':'Sincronizado con la nube');
+ }catch(e){cloudReady=false;console.warn('LOGISTA: no se pudo cargar la nube',e);showSync('Guardado local · inicia sesión en K124 para sincronizar')}
+ finally{cloudLoading=false;$('manualAdd').disabled=false;draw();}
+ if(cloudReady&&pendingOps.length)await syncCloud();
 }
+window.addEventListener('online',initializeCloud);
+window.addEventListener('focus',initializeCloud);
 // Migración: corregir registros antiguos donde entrega y vencimiento quedaron intercambiados.
 let datesMigrated=false;
 for(const x of data){if(x.doc&&x.due&&x.due<x.doc){const t=x.doc;x.doc=x.due;x.due=t;datesMigrated=true;}if(x.paid&&!x.paidAt&&x.due){x.paidAt=x.due;datesMigrated=true;}}
@@ -421,7 +449,7 @@ $('save').onclick=()=>{
  }
  store();closeEntry();
 };
-function store(){saveLocal();draw();syncCloud()}
+function store(){if(resetError)return alert('No se pudo crear la copia de seguridad. Recarga antes de guardar.');trackChanges();saveLocal();draw();syncCloud()}
 function monthKey(d){return (d||'').slice(0,7)||'sin-fecha'}
 function monthLabel(k){
  if(k==='sin-fecha')return 'Sin fecha de vencimiento';
@@ -482,6 +510,14 @@ $('exportBackup').onclick=()=>{
  a.href=url;a.download='LOGISTA-copia-'+new Date().toISOString().slice(0,10)+'.json';
  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
+const resetBackup=localStorage.getItem(BACKUP_KEY);
+if(resetBackup){
+ $('exportResetBackup').classList.remove('hidden');
+ $('exportResetBackup').onclick=()=>{
+  const blob=new Blob([resetBackup],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='LOGISTA-copia-antes-del-reinicio-2026-12-20.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ };
+}
 $('importBackup').onchange=async e=>{
  const file=e.target.files?.[0];if(!file)return;
  try{
