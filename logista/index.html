@@ -456,20 +456,21 @@ function monthLabel(k){
  const [y,m]=k.split('-').map(Number);
  return new Date(y,m-1,1).toLocaleDateString('es-ES',{month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
 }
-function groupedByMonth(items,includeMonthHeader=true){
+function groupedByMonth(items,includeMonthHeader=true,dateField='due'){
  const months={};
  items.forEach(x=>{
-  const mk=monthKey(x.due);
+  const date=x[dateField]||'';
+  const mk=monthKey(date);
   if(!months[mk])months[mk]={dates:{},total:0};
-  if(!months[mk].dates[x.due])months[mk].dates[x.due]=[];
-  months[mk].dates[x.due].push(x);months[mk].total+=Number(x.total)||0;
+  if(!months[mk].dates[date])months[mk].dates[date]=[];
+  months[mk].dates[date].push(x);months[mk].total+=Number(x.total)||0;
  });
  return Object.keys(months).sort((a,b)=>a.localeCompare(b)).map(mk=>{
   const m=months[mk];
   const dates=Object.keys(m.dates).sort().map(d=>{
    const rows=m.dates[d],sum=rows.reduce((v,x)=>v+(Number(x.total)||0),0);
    const label=d?new Date(d+'T12:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'long',year:'numeric'}):'Sin fecha';
-   return '<div class="due-group"><div class="due-title"><span>Vencimiento · '+label+'</span><b class="amount">'+fmt(sum)+'</b></div>'+rows.map(item).join('')+'</div>';
+   return '<div class="due-group"><div class="due-title"><span>'+(dateField==='paidAt'?'Pago':'Vencimiento')+' · '+label+'</span><b class="amount">'+fmt(sum)+'</b></div>'+rows.map(item).join('')+'</div>';
   }).join('');
   return includeMonthHeader?'<div class="month-group"><div class="month-title"><strong>'+monthLabel(mk)+'</strong><span class="month-total">'+fmt(m.total)+'</span></div>'+dates+'</div>':dates;
  }).join('');
@@ -551,6 +552,25 @@ function shiftPendingMonth(delta){
  pendingMonthView=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
  draw();
 }
+// La pestaña Pagados usa la fecha de pago real registrada y el mismo selector de Pendientes.
+let paidMonthView=null;
+function currentMonthKey(now){return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')}
+function renderPaidMonth(paid,now){
+ const hasDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x.paidAt||'');
+ const dated=paid.filter(hasDate),legacy=paid.filter(x=>!hasDate(x));
+ if(!paidMonthView&&dated.length)paidMonthView=dated.map(x=>monthKey(x.paidAt)).sort().at(-1);
+ const selected=paidMonthView||currentMonthKey(now);
+ const visible=dated.filter(x=>monthKey(x.paidAt)===selected);
+ const total=visible.reduce((sum,x)=>sum+(Number(x.total)||0),0);
+ $('paid').innerHTML='<div class="pending-month-nav"><button id="paidMonthPrev" aria-label="Mes anterior pagado">‹</button><strong>'+monthLabel(selected)+'</strong><span class="month-total">'+fmt(total)+'</span><button id="paidMonthNext" aria-label="Mes siguiente pagado">›</button></div>'+(groupedByMonth(visible,false,'paidAt')||'<div class="card muted">No hay albaranes pagados en este mes.</div>')+(legacy.length?'<details class="legacy-details"><summary>Pagos sin fecha registrada ('+legacy.length+')</summary>'+legacy.map(item).join('')+'</details>':'');
+ $('paidMonthPrev').onclick=()=>shiftPaidMonth(-1);
+ $('paidMonthNext').onclick=()=>shiftPaidMonth(1);
+}
+function shiftPaidMonth(delta){
+ const [y,m]=(paidMonthView||currentMonthKey(new Date())).split('-').map(Number),d=new Date(y,m-1+delta,1);
+ paidMonthView=currentMonthKey(d);
+ renderPaidMonth(data.filter(x=>x.paid),new Date());
+}
 const paymentMonths=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 let paymentView=new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0');
 function paymentKey(date){return (date||'').slice(0,7)}
@@ -590,7 +610,7 @@ function draw(){
  // El selector conserva el mes consultado; al abrir por primera vez,
  // selecciona el mes pendiente más cercano al actual.
  renderPendingMonth(p,now);
- $('paid').innerHTML=groupedByMonth(h)||'<div class="card muted">No hay pagos registrados.</div>';
+ renderPaidMonth(h,now);
  renderDueMenu();
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
