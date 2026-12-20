@@ -133,6 +133,7 @@ header.top.k124-header{margin:0 0 0 calc(50% - 50vw)!important}
 .pending-month-nav button{height:40px;width:40px;padding:0;border-radius:9px;background:#fff;color:#123f78;border:1px solid #d3e0ef;font-size:25px;line-height:1}
 .pending-month-nav .month-total{font-size:14px;font-weight:850;white-space:nowrap}
 @media(max-width:390px){.pending-month-nav{grid-template-columns:36px minmax(0,1fr) auto 36px;gap:5px;padding:7px}.pending-month-nav button{width:36px;height:38px}.pending-month-nav strong{font-size:13px}.pending-month-nav .month-total{font-size:12px}}
+.pay-month-all{display:block;width:100%;margin:-8px 0 14px;padding:12px 10px;border:1px solid #b8d9c6;border-radius:11px;background:#e6f4eb;color:#16653b;font-weight:800;font-size:14px}.pay-month-all:active{background:#d6eddf}
 .due-group{margin:9px 0 0;padding:11px 12px;border:1px solid #e0e7f0;border-radius:12px;background:#fbfcff}
 .due-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#34463a;font-size:13px;font-weight:800;margin-bottom:3px}
 .due-title .amount{font-size:15px}
@@ -543,9 +544,21 @@ function renderPendingMonth(p,now){
  const visible=p.filter(x=>monthKey(x.due)===pendingMonthView);
  const total=visible.reduce((sum,x)=>sum+(Number(x.total)||0),0);
  $('count').textContent=visible.length;
- $('groups').innerHTML='<div class="pending-month-nav"><button id="pendingMonthPrev" aria-label="Mes anterior">‹</button><strong>'+monthLabel(pendingMonthView)+'</strong><span class="month-total">'+fmt(total)+'</span><button id="pendingMonthNext" aria-label="Mes siguiente">›</button></div>'+(groupedByMonth(visible,false)||'<div class="card muted">No hay albaranes pendientes en este mes.</div>');
+ $('groups').innerHTML='<div class="pending-month-nav"><button id="pendingMonthPrev" aria-label="Mes anterior">‹</button><strong>'+monthLabel(pendingMonthView)+'</strong><span class="month-total">'+fmt(total)+'</span><button id="pendingMonthNext" aria-label="Mes siguiente">›</button></div>'+(visible.length?'<button type="button" class="pay-month-all" id="payMonthAll">✓ Marcar todos como pagados ('+visible.length+')</button>':'')+(groupedByMonth(visible,false)||'<div class="card muted">No hay albaranes pendientes en este mes.</div>');
  $('pendingMonthPrev').onclick=()=>shiftPendingMonth(-1);
  $('pendingMonthNext').onclick=()=>shiftPendingMonth(1);
+ const payAll=$('payMonthAll');if(payAll)payAll.onclick=()=>payVisibleMonth(pendingMonthView);
+}
+function payVisibleMonth(month){
+ if(resetError)return alert('No se pudo crear la copia local. Recarga antes de guardar.');
+ const pending=data.filter(x=>!x.paid&&monthKey(x.due)===month);
+ if(!pending.length)return;
+ const total=pending.reduce((sum,x)=>sum+(Number(x.total)||0),0);
+ if(!confirm('¿Marcar como pagados los '+pending.length+' pedidos de '+monthLabel(month)+' por un total de '+fmt(total)+'?\n\nCada pedido se registrará en su fecha de vencimiento. No se modificarán otros meses.'))return;
+ for(const x of pending){x.paid=true;x.paidAt=x.due;}
+ paidMonthView=month;
+ store();
+ tab(true);
 }
 function shiftPendingMonth(delta){
  const [y,m]=pendingMonthView.split('-').map(Number),d=new Date(y,m-1+delta,1);
