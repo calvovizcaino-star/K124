@@ -133,6 +133,7 @@ header.top.k124-header{margin:0 0 0 calc(50% - 50vw)!important}
 .pending-month-nav button{height:40px;width:40px;padding:0;border-radius:9px;background:#fff;color:#123f78;border:1px solid #d3e0ef;font-size:25px;line-height:1}
 .pending-month-nav .month-total{font-size:14px;font-weight:850;white-space:nowrap}
 @media(max-width:390px){.pending-month-nav{grid-template-columns:36px minmax(0,1fr) auto 36px;gap:5px;padding:7px}.pending-month-nav button{width:36px;height:38px}.pending-month-nav strong{font-size:13px}.pending-month-nav .month-total{font-size:12px}}
+.supplier-field{grid-column:1/-1}.fields select,.supplier-filter select{display:block;box-sizing:border-box;width:100%;min-width:0;height:48px;margin-top:6px;padding:8px 11px;border:1px solid var(--line);border-radius:11px;background:#fff;color:#17231c;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.supplier-filter{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}.supplier-filter label{flex:none;font-weight:750}.supplier-filter select{height:42px;margin:0;flex:1}.supplier-tag{display:inline-block;margin-left:6px;vertical-align:middle;border-radius:6px;padding:3px 7px;font-size:10px;font-weight:850;letter-spacing:.3px;white-space:nowrap}.supplier-logista{background:#e8f1ff;color:#174b90;border:1px solid #c8dafa}.supplier-stef{background:#fff0dd;color:#a85108;border:1px solid #f2cf99}
 .pay-month-all{display:block;width:100%;margin:-8px 0 14px;padding:12px 10px;border:1px solid #b8d9c6;border-radius:11px;background:#e6f4eb;color:#16653b;font-weight:800;font-size:14px}.pay-month-all:active{background:#d6eddf}
 .due-group{margin:9px 0 0;padding:11px 12px;border:1px solid #e0e7f0;border-radius:12px;background:#fbfcff}
 .due-title{display:flex;justify-content:space-between;gap:8px;align-items:center;color:#34463a;font-size:13px;font-weight:800;margin-bottom:3px}
@@ -249,8 +250,8 @@ header.top.k124-header{margin:0 0 0 calc(50% - 50vw)!important}
 <div id="homePage">
 <div class="grid"><div class="card"><span class="muted">Siguiente pago</span><strong class="big" id="sum">0,00 €</strong></div><div class="card"><span class="muted">Próximos vencimientos</span><strong class="big" id="count">0</strong></div></div>
 <div class="actions"><button class="manual-add" id="manualAdd" type="button" disabled>＋ AÑADIR PEDIDO</button></div>
-<div id="form" class="card hidden"><b id="entryTitle">Añadir pedido</b><p class="muted" id="entryHelp">El vencimiento será el último viernes del segundo mes siguiente a la entrega.</p><div class="fields"><label>N.º de pedido / albarán<input id="num" autocomplete="off" required></label><label>Fecha de llegada<input id="doc" type="date" required></label><label><span id="entryDueLabel">Fecha de pago (automática)</span><input id="due" type="date" readonly required></label><label>Importe total a pagar (€)<input id="total" inputmode="decimal" placeholder="0,00" required></label></div><button class="save" id="save" type="button">GUARDAR PEDIDO</button><button class="form-cancel" id="cancelEntry" type="button">Cancelar</button></div>
-<div class="tabs"><button class="on" id="bt1">Pendientes</button><button id="bt2">Pagados</button></div><section id="pending"><h3>Albaranes pendientes de pago</h3><div id="groups"></div></section><section id="history" class="hidden"><h3>Albaranes pagados · Histórico</h3><div id="paid"></div></section><p class="muted" style="text-align:center">Albaranes compartidos con K124.</p>
+<div id="form" class="card hidden"><b id="entryTitle">Añadir pedido</b><p class="muted" id="entryHelp">El vencimiento será el último viernes del segundo mes siguiente a la entrega.</p><div class="fields"><label class="supplier-field">Proveedor<select id="supplier" required><option value="LOGISTA">LOGISTA</option><option value="STEF">STEF</option></select></label><label>N.º de pedido / albarán<input id="num" autocomplete="off" required></label><label>Fecha de llegada<input id="doc" type="date" required></label><label><span id="entryDueLabel">Fecha de pago (automática)</span><input id="due" type="date" readonly required></label><label>Importe total a pagar (€)<input id="total" inputmode="decimal" placeholder="0,00" required></label></div><button class="save" id="save" type="button">GUARDAR PEDIDO</button><button class="form-cancel" id="cancelEntry" type="button">Cancelar</button></div>
+<div class="tabs"><button class="on" id="bt1">Pendientes</button><button id="bt2">Pagados</button></div><div class="supplier-filter"><label for="providerFilter">Proveedor</label><select id="providerFilter"><option value="ALL">Todos los proveedores</option><option value="LOGISTA">LOGISTA</option><option value="STEF">STEF</option></select></div><section id="pending"><h3>Albaranes pendientes de pago</h3><div id="groups"></div></section><section id="history" class="hidden"><h3>Albaranes pagados · Histórico</h3><div id="paid"></div></section><p class="muted" style="text-align:center">Albaranes compartidos con K124.</p>
 </div>
 <section id="duePage" class="app-page hidden">
  <button class="back-home" data-home>← Volver</button>
@@ -395,6 +396,11 @@ function parseAmount(value){
  if(/^\d+(?:[,.]\d{1,2})?$/.test(raw))return Number(raw.replace(',','.'));
  return NaN;
 }
+let selectedSupplier='ALL';
+function supplierOf(x){return String(x?.supplier||'LOGISTA').trim().toUpperCase()==='STEF'?'STEF':'LOGISTA'}
+function matchesSupplier(x){return selectedSupplier==='ALL'||supplierOf(x)===selectedSupplier}
+function supplierBadge(x){const supplier=supplierOf(x);return '<span class="supplier-tag supplier-'+supplier.toLowerCase()+'">'+supplier+'</span>'}
+$('providerFilter').onchange=()=>{const v=$('providerFilter').value;selectedSupplier=v==='STEF'||v==='LOGISTA'?v:'ALL';draw()};
 let manualEntry=true;
 function setEntryMode(automatic){
  manualEntry=automatic;
@@ -412,6 +418,7 @@ $('manualAdd').onclick=()=>{
  editingId=null;
  setEntryMode(true);
  $('entryTitle').textContent='Añadir pedido';
+ $('supplier').value=selectedSupplier==='ALL'?'LOGISTA':selectedSupplier;
  $('num').value='';$('doc').value=todayLocal();$('total').value='';
  refreshManualDue();
  $('save').textContent='GUARDAR PEDIDO';
@@ -427,9 +434,10 @@ $('cancelEntry').onclick=closeEntry;
 let editingId=null;
 function cleanNumber(v){return (v||'').toString().trim().toLowerCase().replace(/[^a-z0-9]/g,'')}
 $('save').onclick=()=>{
- let num=$('num').value.trim(),doc=$('doc').value,total=parseAmount($('total').value),due=manualEntry?paymentDue(doc):$('due').value;
+ let num=$('num').value.trim(),doc=$('doc').value,total=parseAmount($('total').value),due=manualEntry?paymentDue(doc):$('due').value,supplier=$('supplier').value;
  if(manualEntry)$('due').value=due;
  const missing=[];
+ if(supplier!=='LOGISTA'&&supplier!=='STEF')missing.push('proveedor');
  if(!num||!cleanNumber(num))missing.push('número de pedido / albarán');
  if(!doc||!paymentDue(doc))missing.push('fecha de llegada válida');
  if(!due)missing.push('fecha de vencimiento');
@@ -437,15 +445,16 @@ $('save').onclick=()=>{
  if(missing.length)return alert('No se puede guardar. Completa: '+missing.join(', ')+'.');
  const key=cleanNumber(num);
  if(key){
-  const duplicate=data.find(x=>cleanNumber(x.n)===key&&x.id!==editingId);
-  if(duplicate)return alert('Este número de albarán ya está incluido'+(duplicate.paid?' y figura como pagado.':' y está pendiente de pago.')+'\\n\\nN.º '+duplicate.n+'\\nImporte: '+fmt(duplicate.total)+'\\n\\nPuedes editar el albarán existente en lugar de duplicarlo.');
+  const duplicate=data.find(x=>supplierOf(x)===supplier&&cleanNumber(x.n)===key&&x.id!==editingId);
+  if(duplicate)return alert('Este número de albarán de '+supplier+' ya está incluido'+(duplicate.paid?' y figura como pagado.':' y está pendiente de pago.')+'\\n\\nN.º '+duplicate.n+'\\nImporte: '+fmt(duplicate.total)+'\\n\\nPuedes editar el albarán existente en lugar de duplicarlo.');
  }
  if(editingId!==null){
   const old=data.find(x=>x.id===editingId);
-  if(old){old.n=num;old.doc=doc;old.due=due;old.total=total;if(!old.paid)pendingMonthView=monthKey(due);}
+  if(old){old.n=num;old.doc=doc;old.due=due;old.total=total;old.supplier=supplier;if(!old.paid)pendingMonthView=monthKey(due);}
  }else{
   let id=Date.now();while(data.some(x=>x.id===id))id++;
-  data.unshift({id,n:num,doc,due,total,paid:false,manual:true});
+  data.unshift({id,n:num,doc,due,total,paid:false,manual:true,supplier});
+  if(selectedSupplier!=='ALL'&&selectedSupplier!==supplier){selectedSupplier=supplier;$('providerFilter').value=supplier;}
   pendingMonthView=monthKey(due);tab(false);
  }
  store();closeEntry();
@@ -540,6 +549,7 @@ function nearestPendingMonth(p,now){
  return months[0]||monthKey(now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'));
 }
 function renderPendingMonth(p,now){
+ p=p.filter(matchesSupplier);
  if(!pendingMonthView)pendingMonthView=nearestPendingMonth(p,now);
  const visible=p.filter(x=>monthKey(x.due)===pendingMonthView);
  const total=visible.reduce((sum,x)=>sum+(Number(x.total)||0),0);
@@ -551,10 +561,10 @@ function renderPendingMonth(p,now){
 }
 function payVisibleMonth(month){
  if(resetError)return alert('No se pudo crear la copia local. Recarga antes de guardar.');
- const pending=data.filter(x=>!x.paid&&monthKey(x.due)===month);
+ const pending=data.filter(x=>!x.paid&&monthKey(x.due)===month&&matchesSupplier(x));
  if(!pending.length)return;
  const total=pending.reduce((sum,x)=>sum+(Number(x.total)||0),0);
- if(!confirm('¿Marcar como pagados los '+pending.length+' pedidos de '+monthLabel(month)+' por un total de '+fmt(total)+'?\n\nCada pedido se registrará en su fecha de vencimiento. No se modificarán otros meses.'))return;
+ if(!confirm('¿Marcar como pagados los '+pending.length+' pedidos de '+monthLabel(month)+' ('+(selectedSupplier==='ALL'?'todos los proveedores':selectedSupplier)+') por un total de '+fmt(total)+'?\n\nCada pedido se registrará en su fecha de vencimiento. No se modificarán otros meses.'))return;
  for(const x of pending){x.paid=true;x.paidAt=x.due;}
  paidMonthView=month;
  store();
@@ -569,6 +579,7 @@ function shiftPendingMonth(delta){
 let paidMonthView=null;
 function currentMonthKey(now){return now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')}
 function renderPaidMonth(paid,now){
+ paid=paid.filter(matchesSupplier);
  const hasDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x.paidAt||'');
  const dated=paid.filter(hasDate),legacy=paid.filter(x=>!hasDate(x));
  if(!paidMonthView&&dated.length)paidMonthView=dated.map(x=>monthKey(x.paidAt)).sort().at(-1);
@@ -597,9 +608,9 @@ function renderPaymentHistory(){
  const rows=data.filter(x=>x.paid&&paymentKey(x.paidAt)===paymentView).sort((a,b)=>(a.paidAt||'').localeCompare(b.paidAt||'')||(a.n||'').localeCompare(b.n||''));
  const total=rows.reduce((s,x)=>s+(Number(x.total)||0),0);
  $('paymentSummary').innerHTML='<div class="payment-total"><span>Total pagado en '+paymentMonths[mm-1]+' de '+yy+'</span><strong>'+fmt(total)+'</strong></div>';
- $('paymentRows').innerHTML=rows.length?rows.map(x=>'<div class="payment-row"><span><b>Albarán '+escapeHtml(x.n||'sin número')+'</b><small>Pagado el '+new Date(x.paidAt+'T12:00:00').toLocaleDateString('es-ES')+'</small><button class="payment-unpay" onclick="unpay('+x.id+')">↩ Volver a pendientes</button></span><strong>'+fmt(x.total)+'</strong></div>').join(''):'<p class="muted payment-empty">No hay albaranes marcados como pagados en este mes.</p>';
+ $('paymentRows').innerHTML=rows.length?rows.map(x=>'<div class="payment-row"><span><b>Albarán '+escapeHtml(x.n||'sin número')+'</b>'+supplierBadge(x)+'<small>Pagado el '+new Date(x.paidAt+'T12:00:00').toLocaleDateString('es-ES')+'</small><button class="payment-unpay" onclick="unpay('+x.id+')">↩ Volver a pendientes</button></span><strong>'+fmt(x.total)+'</strong></div>').join(''):'<p class="muted payment-empty">No hay albaranes marcados como pagados en este mes.</p>';
  const legacy=data.filter(x=>x.paid&&!x.paidAt);
- $('paymentLegacy').innerHTML=legacy.length?'<details class="legacy-details"><summary>Pagos sin fecha registrada ('+legacy.length+')</summary><p class="muted">Son albaranes que ya estaban pagados antes de activar el histórico mensual. No se les asigna una fecha inventada.</p>'+legacy.map(x=>'<div class="payment-row"><span><b>Albarán '+escapeHtml(x.n||'sin número')+'</b><small>Fecha de pago no registrada</small><button class="payment-unpay" onclick="unpay('+x.id+')">↩ Volver a pendientes</button></span><strong>'+fmt(x.total)+'</strong></div>').join('')+'</details>':'';
+ $('paymentLegacy').innerHTML=legacy.length?'<details class="legacy-details"><summary>Pagos sin fecha registrada ('+legacy.length+')</summary><p class="muted">Son albaranes que ya estaban pagados antes de activar el histórico mensual. No se les asigna una fecha inventada.</p>'+legacy.map(x=>'<div class="payment-row"><span><b>Albarán '+escapeHtml(x.n||'sin número')+'</b>'+supplierBadge(x)+'<small>Fecha de pago no registrada</small><button class="payment-unpay" onclick="unpay('+x.id+')">↩ Volver a pendientes</button></span><strong>'+fmt(x.total)+'</strong></div>').join('')+'</details>':'';
 }
 window.unpay=id=>{
  const x=data.find(y=>y.id===id);if(!x||!x.paid)return;
@@ -619,7 +630,7 @@ function draw(){
  p.forEach(x=>(g[x.due]??=[]).push(x));
  const now=new Date();
  const currentMonth=monthKey(now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'));
- $('sum').textContent=fmt(p.filter(x=>monthKey(x.due)===currentMonth).reduce((s,x)=>s+(Number(x.total)||0),0));
+ $('sum').textContent=fmt(p.filter(x=>monthKey(x.due)===currentMonth&&matchesSupplier(x)).reduce((s,x)=>s+(Number(x.total)||0),0));
  // El selector conserva el mes consultado; al abrir por primera vez,
  // selecciona el mes pendiente más cercano al actual.
  renderPendingMonth(p,now);
@@ -627,12 +638,13 @@ function draw(){
  renderDueMenu();
 }
 function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function item(x){return '<div class="invoice"><div style="min-width:0;flex:1"><b>Albarán '+escapeHtml(x.n||'sin número')+'</b><div class="muted">'+(x.doc?'Entrega: '+new Date(x.doc+'T12:00:00').toLocaleDateString('es-ES')+' · ':'')+'Vencimiento: '+new Date(x.due+'T12:00:00').toLocaleDateString('es-ES')+'</div><span class="status '+(x.paid?'paid':'')+'">'+(x.paid?'Pagado':'Pendiente')+'</span><div class="invoice-actions">'+(x.paid?'':'<button class="small" onclick="pay('+x.id+')">Marcar como pagado</button>')+'<button class="edit-btn" onclick="editItem('+x.id+')">✏️ Editar</button><button class="delete-btn" onclick="deleteItem('+x.id+')">🗑 Eliminar</button></div></div><b class="amount">'+fmt(x.total)+'</b></div>'}
+function item(x){return '<div class="invoice"><div style="min-width:0;flex:1"><b>Albarán '+escapeHtml(x.n||'sin número')+'</b>'+supplierBadge(x)+'<div class="muted">'+(x.doc?'Entrega: '+new Date(x.doc+'T12:00:00').toLocaleDateString('es-ES')+' · ':'')+'Vencimiento: '+new Date(x.due+'T12:00:00').toLocaleDateString('es-ES')+'</div><span class="status '+(x.paid?'paid':'')+'">'+(x.paid?'Pagado':'Pendiente')+'</span><div class="invoice-actions">'+(x.paid?'':'<button class="small" onclick="pay('+x.id+')">Marcar como pagado</button>')+'<button class="edit-btn" onclick="editItem('+x.id+')">✏️ Editar</button><button class="delete-btn" onclick="deleteItem('+x.id+')">🗑 Eliminar</button></div></div><b class="amount">'+fmt(x.total)+'</b></div>'}
 window.pay=id=>{let x=data.find(y=>y.id===id);if(confirm('¿Confirmas que está pagado? Se registrará como fecha de pago su fecha de vencimiento.')){x.paid=true;x.paidAt=x.due||new Date().toISOString().slice(0,10);store()}};
 window.editItem=id=>{
  const x=data.find(y=>y.id===id);if(!x)return;
  showPage('home');editingId=id;setEntryMode(x.manual===true);
  $('entryTitle').textContent='Editar pedido / albarán';
+ $('supplier').value=supplierOf(x);
  $('num').value=x.n||'';$('doc').value=x.doc||'';$('due').value=x.due||'';$('total').value=String(x.total??'');
  if(manualEntry)refreshManualDue();
  $('save').textContent='GUARDAR CAMBIOS';$('form').classList.remove('hidden');
