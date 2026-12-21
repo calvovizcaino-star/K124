@@ -154,6 +154,22 @@ header.top.k124-header .menu-panel{position:absolute!important;z-index:10003!imp
 #storeFormWrap .note{background:#f0f5fb!important;border:1px solid #d5e3f2!important;color:#52647d!important}
 #storeFormWrap #storeCurrent{color:#073b83!important;font-weight:600}
 #storeFormWrap .label,#storeFormWrap .muted{color:#52647d!important}
+
+#k124-accounting-pad{position:fixed;inset:auto 0 0;margin:auto auto max(8px,env(safe-area-inset-bottom));width:min(480px,calc(100% - 16px));max-width:480px;max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:14px;background:#1b1d20;color:#e7e8eb;border:1px solid #484c54;border-radius:16px;box-shadow:0 12px 36px #0009;z-index:10001}
+#k124-accounting-pad::backdrop{background:#0007}
+#k124-accounting-pad h2{color:#e7e8eb;font-size:16px;margin:0 0 8px;white-space:pre-line}
+#k124-accounting-pad input{box-sizing:border-box;display:block;width:100%;margin:0;padding:12px;background:#26292e;color:white;border:1px solid #737b89;border-radius:9px;font:700 26px/1.2 system-ui;text-align:right;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
+#k124-accounting-pad output{display:block;color:#b6bcc6;font-size:16px;text-align:right;min-height:26px;margin:6px 0;font-variant-numeric:tabular-nums}
+.k124-pad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#k124-accounting-pad button{min-width:0;width:100%;min-height:clamp(48px,8.5vh,64px);padding:4px;background:#303238;border:1px solid #484c54;border-radius:9px;color:#e7e8eb;font:700 clamp(24px,3.4vw,28px)/1 system-ui;cursor:pointer;touch-action:manipulation;margin:0}
+#k124-accounting-pad button:active{background:#464b54}
+#k124-accounting-pad button[data-key="+"]{color:#f2d2a4;background:#44382b;border-color:#826746}
+#k124-accounting-pad button[data-key="done"]{background:#293b33;color:#abdec0;border-color:#587c67;grid-column:1 / -1;font-size:17px}
+#k124-accounting-pad button[data-key="cancel"]{font-size:14px}
+#k124-accounting-pad button[data-key="clear"]{font-size:15px}
+#k124-accounting-pad button:disabled{opacity:.3;cursor:default}
+@media(max-height:500px){#k124-accounting-pad{padding:8px}#k124-accounting-pad button{min-height:32px;font-size:20px}#k124-accounting-pad input{padding:5px;font-size:20px}.k124-pad-grid{gap:4px}}
+
 </style></head><body><main class="wrap">
 <header class="top k124-header">
  <div class="header-topline">
@@ -204,6 +220,41 @@ header.top.k124-header .menu-panel{position:absolute!important;z-index:10003!imp
 </main><div class="toast" id="toast"></div><footer class="bottom"><span><b>K124 SL</b> · CONTROL DE TIENDA</span><span>Versión inicial · Sincronización automática</span></footer>
 <dialog id="storeLogin" style="border:0;border-radius:16px;padding:24px;max-width:90vw"><form id="storeLoginForm"><h2>Acceso K124</h2><p><label>Correo <input name="email" type="email" required autocomplete="username"></label></p><p><label>Contraseña <input name="password" type="password" required autocomplete="current-password"></label></p><p id="storeLoginError"></p><button type="button" onclick="this.closest('dialog').close()">Cancelar</button> <button type="submit">Entrar</button></form></dialog>
 <script>
+
+function k124PadTotal(value,integer=false,negative=true){
+ const s=String(value).trim();if(!s)return null;
+ let cents=0;for(const part of s.split("+")){const pattern=integer?/^-?\d+$/:/^-?\d+(?:[,.]\d{1,2})?$/;if(!pattern.test(part.trim()))return null;const n=Number(part.trim().replace(",","."));if(!Number.isFinite(n)||(!negative&&n<0))return null;cents+=integer?n:Math.round(n*100);if(!Number.isSafeInteger(cents))return null}
+ const total=integer?cents:cents/100;return !negative&&total<0?null:total;
+}
+let k124PadPending=false;
+function k124NumericPrompt(title,initial="",options={}){
+ if(k124PadPending)return Promise.resolve(null);
+ const integer=!!options.integer,negative=options.negative!==false;
+ const d=document.createElement("dialog");d.id="k124-accounting-pad";d.setAttribute("aria-label","Teclado numérico K124");
+ const heading=document.createElement("h2");heading.textContent=title;
+ const input=document.createElement("input");input.type="text";input.inputMode="none";input.autocomplete="off";input.setAttribute("aria-label",title);input.value=String(initial??"").replace(".",",");
+ const out=document.createElement("output");out.setAttribute("aria-live","polite");const grid=document.createElement("div");grid.className="k124-pad-grid";
+ const buttons=[["7","7"],["8","8"],["9","9"],["back","⌫"],["4","4"],["5","5"],["6","6"],["+","+"],["1","1"],["2","2"],["3","3"],["-","−"],[",",","],["0","0"],["clear","Borrar"],["cancel","Cancelar"],["done","Listo"]];
+ const formatter=new Intl.NumberFormat("es-ES",{minimumFractionDigits:integer?0:2,maximumFractionDigits:integer?0:2});
+ function refresh(){const v=k124PadTotal(input.value,integer,negative);out.textContent=v===null?(input.value?"Cantidad incompleta":"—"):formatter.format(v)+(integer?" L":" €");return v}
+ d.append(heading,input,out,grid);document.body.appendChild(d);k124PadPending=true;
+ return new Promise(resolve=>{
+  let finished=false;function finish(value){if(finished)return;finished=true;k124PadPending=false;if(d.open)d.close();d.remove();resolve(value)}
+  function accept(){const v=refresh();if(v===null){out.textContent="Introduce una cantidad válida";return}if((options.min!=null&&v<options.min)||(options.max!=null&&v>options.max)){out.textContent="Cantidad fuera del intervalo permitido";return}finish(integer?String(v):v.toFixed(2).replace(".",","))}
+  for(const [key,label] of buttons){const b=document.createElement("button");b.type="button";b.dataset.key=key;b.textContent=label;b.disabled=(key===","&&integer)||(key==="-"&&!negative);b.setAttribute("aria-label",key==="back"?"Borrar último carácter":key==="+"?"Sumar otro importe":key==="-"?"Signo negativo":label);grid.appendChild(b);
+   b.addEventListener("pointerdown",e=>e.preventDefault());b.addEventListener("click",()=>{if(key==="done"){accept();return}if(key==="cancel"){finish(null);return}let start=input.selectionStart??input.value.length,end=input.selectionEnd??start;let value=input.value;if(key==="clear"){value="";start=0}else if(key==="back"){if(start===end)start=Math.max(0,start-1);value=value.slice(0,start)+value.slice(end)}else{value=value.slice(0,start)+key+value.slice(end);start+=key.length}input.value=value;input.focus({preventScroll:true});input.setSelectionRange(start,start);refresh()});
+  }
+  input.addEventListener("input",refresh);d.addEventListener("keydown",event=>{if(event.key==="Enter"&&event.target===input){event.preventDefault();accept()}});
+  d.addEventListener("cancel",e=>{e.preventDefault();finish(null)});d.addEventListener("close",()=>finish(null));d.showModal();input.focus({preventScroll:true});input.select();refresh();
+ });
+}
+const k124NumericSelector='#storeAmount';
+function k124PrepareNumeric(f){if(f.closest("#k124-accounting-pad")||f.dataset.k124PadPrepared)return;f.dataset.k124PadPrepared="1";f.dataset.k124PadInteger=String(f.inputMode==="numeric"||(f.type==="number"&&f.step!==""&&Number(f.step)>=1));f.inputMode="none"}
+document.querySelectorAll(k124NumericSelector).forEach(k124PrepareNumeric);
+new MutationObserver(records=>{for(const r of records)for(const el of r.addedNodes)if(el.nodeType===1){if(el.matches?.(k124NumericSelector))k124PrepareNumeric(el);el.querySelectorAll?.(k124NumericSelector).forEach(k124PrepareNumeric)}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",async event=>{const f=event.target.closest?.("input[data-k124-pad-prepared]");if(!f||f.disabled||f.readOnly||k124PadPending)return;const integer=f.dataset.k124PadInteger==="true";const min=f.min===""?undefined:Number(f.min),max=f.max===""?undefined:Number(f.max);const v=await k124NumericPrompt(f.getAttribute("aria-label")||f.placeholder||"Cantidad",f.value,{integer,negative:min===undefined||min<0,min,max});if(v===null||!f.isConnected||f.disabled||f.readOnly)return;f.value=f.type==="number"?v.replace(",","."):v;f.dispatchEvent(new Event("input",{bubbles:true}));f.dispatchEvent(new Event("change",{bubbles:true}));});
+
+
 document.getElementById('storeLoginForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;try{const client=await authClient;const {error}=await client.auth.signInWithPassword({email:f.elements.email.value,password:f.elements.password.value});if(error)throw error;f.reset();document.getElementById('storeLogin').close();syncNow();}catch(err){document.getElementById('storeLoginError').textContent=err.message;}});
 const M=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const SEED={"2018":[5349.69,5187.38,10140.26,8269.87,9203.25,11213.42,15198.47,17144.85,10298.54,8587.91,6180.43,7631.67],"2019":[5307.03,7132.39,8361.97,9134.93,9767.11,12631.38,17107.09,18618.09,10993.94,9984.92,7041.98,8119.65],"2020":[5685.47,7362.51,3915.08,675.48,1168.87,4037.39,9827.63,8534.65,4489.63,3545.8,2220.55,3008.06],"2021":[1604.22,1749.74,2106.07,2068.45,4009.44,6368.6,10888.52,14981.14,7253.39,7301.07,4797.35,8048.08],"2022":[5553.68,5244.28,5393.89,8135.21,7028.78,8956.21,12238.17,12873.23,7689.75,4481.9,7482.73,7307.24],"2023":[5324.06,6872.64,14222.98,17102.3,12166.87,18418.1,25123.05,21996.14,12910.86,11771.08,9021.09,12328.31],"2024":[8468.69,7496.19,15748.48,10912.91,13346.26,15671.44,22414.81,22982.58,13259.35,10588.92,10235.4,12038.08],"2025":[8571.38,9064.22,11530.9,14962.47,14031.88,19618.88,24520.44,25293.4,14535.32,14110.67,11852.13,14286.17],"2026":[10252.61,9519.29,13684.85,14986.87,12701.29,15212.99,20590.98,25520.85,15586.84,14222.33,1265.2,null]};
