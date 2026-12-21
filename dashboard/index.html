@@ -160,8 +160,118 @@ body:has(#pane-daily.active)>header{flex-shrink:0}
 #k124SecurityDialog [hidden]{display:none!important}
 #k124SecurityStatus{min-height:20px;font-weight:600;overflow-wrap:anywhere}
 </style>
+<style id="k124HomeStyles">
+/* Nuevo inicio K124: paleta de la tablet. Los estilos de los módulos originales se conservan. */
+body.k124-home-active{background:radial-gradient(ellipse at 2% 94%,#087e88 0,transparent 42%),radial-gradient(ellipse at 100% 96%,#a14b20 0,transparent 42%),radial-gradient(ellipse at 94% 7%,#244d83 0,transparent 45%),radial-gradient(ellipse at 40% 40%,#113d53 0,transparent 56%),#091d30;background-attachment:fixed;color:#f2f7fc}
+.k124-sidebar{background:linear-gradient(170deg,rgba(28,66,92,.98),rgba(9,28,44,.99) 62%,rgba(13,57,65,.98));border-right:1px solid #b8def44a;box-shadow:5px 0 24px #05131e38;overflow-y:auto;gap:5px}
+.k124-sidebar .tab,#k124SecurityOpen{min-height:44px;background:linear-gradient(150deg,#d9f3ff2e,#5286aa14 58%,#081b2b38);border:1px solid #b8def44a;box-shadow:inset 0 1px 0 #e7f7ff20,0 3px 8px #08162844;color:#e4f2fb}
+.k124-sidebar .tab.active{background:linear-gradient(150deg,#ffc48140,#89715429 65%,#13263547);border-color:#ffb36bb0;box-shadow:inset 0 1px 0 #fff2d555,inset 3px 0 #ffb36b,0 0 15px #e58b3320;color:white}
+.k124-sidebar .tab.active .navico{color:#ffbd7d}.k124-sidebar .tab:hover,#k124SecurityOpen:hover{background:#7199b35c}
+.k124-home-active header.k124-header{padding:20px 24px 12px 270px!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}
+.k124-home-active header.k124-header:before,.k124-home-active header.k124-header:after{display:none!important}
+.k124-home-active .k124-header .header-mark{width:24px;height:24px;gap:3px}
+.k124-home-active .k124-header .header-mark i:nth-child(1){height:8px}.k124-home-active .k124-header .header-mark i:nth-child(2){height:13px}.k124-home-active .k124-header .header-mark i:nth-child(3){height:18px}.k124-home-active .k124-header .header-mark i:nth-child(4){height:24px}
+.k124-home-active .k124-header .header-logo{font-size:27px;letter-spacing:-1.6px;text-shadow:none}.k124-home-active .k124-header .header-logo small{font-size:12px}
+.k124-home-active .k124-header .header-tag{font-size:10px}.k124-home-active .k124-header .heading{display:none}
+.k124-home-active .k124-header .header-topline .k124-menu-toggle{background:#d9f3ff18!important;border:1px solid #b8def44a!important;box-shadow:inset 0 1px 0 #fff2!important;color:#f2f7fc!important}
+#pane-home{--kh-text:#f2f7fc;--kh-muted:#c0d3e2;--kh-edge:rgba(184,222,244,.32);--kh-line:rgba(167,213,233,.24);--kh-glass:linear-gradient(155deg,rgba(210,240,255,.14),rgba(67,117,158,.07) 60%,rgba(5,19,32,.16));--kh-button:linear-gradient(150deg,rgba(217,243,255,.18),rgba(82,134,170,.08) 58%,rgba(8,27,43,.22));--kh-selected:linear-gradient(150deg,rgba(255,196,129,.25),rgba(137,113,84,.16) 65%,rgba(19,38,53,.28));max-width:1600px;margin:6px 0 30px 246px;padding:0 24px 22px;color:var(--kh-text);font-size:15px;min-width:0}
+#pane-home button{font:inherit;cursor:pointer}
+#pane-home button:focus-visible{outline:2px solid #ffbe7e;outline-offset:2px}
+#pane-home .kh-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:4px 0 19px}
+#pane-home .kh-top h1{font-size:clamp(28px,3.2vw,40px);font-weight:760;letter-spacing:-1.1px;line-height:1.12;margin:0 0 7px}
+#pane-home .kh-top p{margin:0;color:var(--kh-muted);font-size:14px}
+#pane-home .kh-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+#pane-home .kh-date,#pane-home .kh-refresh{display:flex;align-items:center;gap:7px;min-height:42px;padding:9px 13px;border:1px solid var(--kh-edge);background:var(--kh-button);color:var(--kh-text);border-radius:11px;font-size:13px;font-weight:650;white-space:nowrap;box-shadow:inset 0 1px 0 #e7f7ff20,0 3px 8px #08162844}
+#pane-home .kh-refresh:disabled{opacity:.55;cursor:default}
+#pane-home .kh-status{font-size:13px;color:var(--kh-muted);min-height:19px;margin:0 0 12px}
+#pane-home .kh-status[data-error="true"]{color:#ffb0ac}
+#pane-home .kh-grid{display:grid;gap:14px;min-width:0}
+#pane-home .kh-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+#pane-home .kh-card{background:var(--kh-glass),rgba(11,38,57,.72);border:1px solid var(--kh-edge);border-radius:17px;box-shadow:inset 0 1px 0 #e7f7ff20,0 8px 24px #07182746;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);min-width:0;padding:17px}
+#pane-home .kh-metric:nth-child(1){background:linear-gradient(145deg,#79e6e52b,#0d30406b),rgba(10,37,51,.7)}
+#pane-home .kh-metric:nth-child(2){background:linear-gradient(145deg,#99caff2c,#0d30406b),rgba(10,33,54,.7)}
+#pane-home .kh-metric:nth-child(3){background:linear-gradient(145deg,#b3b9f021,#0d30406b),rgba(14,32,55,.7)}
+#pane-home .kh-metric:nth-child(4){background:linear-gradient(145deg,#fed0a222,#7e492545),rgba(28,36,52,.78)}
+#pane-home .kh-icon{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;color:#c3edff;background:#7dc2e51f;border:1px solid #a9dcf540;font-size:19px;font-weight:600;line-height:1}
+#pane-home .kh-icon.kh-gold{background:#e8a25520;border-color:#e8a25545;color:#ffd2a1}
+#pane-home .kh-kpi-label{display:flex;align-items:center;gap:8px;color:#e1edf6;font-size:14px;font-weight:650;line-height:1.25}
+#pane-home .kh-value{display:block;color:var(--kh-text);font-size:clamp(22px,2.4vw,33px);font-variant-numeric:tabular-nums;font-weight:760;letter-spacing:-.7px;overflow-wrap:anywhere;margin:14px 0 5px}
+#pane-home .kh-note{display:block;color:var(--kh-muted);font-size:13px;line-height:1.4;min-height:18px}
+#pane-home .kh-kpi-foot{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px 8px;border-top:1px solid var(--kh-line);padding-top:12px;margin-top:14px;color:var(--kh-muted);font-size:13px}
+#pane-home .kh-kpi-foot b{color:var(--kh-text);font-size:14px;white-space:nowrap}
+#pane-home .kh-mid{grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);margin-top:14px;align-items:stretch}
+#pane-home .kh-bottom{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);margin-top:14px}
+#pane-home .kh-cardhead{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+#pane-home .kh-card h2{margin:0;font-size:18px;line-height:1.25;letter-spacing:-.3px;color:var(--kh-text)}
+#pane-home .kh-sub{font-size:13px;color:var(--kh-muted);margin:5px 0 0;line-height:1.4}
+#pane-home .kh-seg{display:flex;gap:3px;align-items:center;padding:3px;background:#091e3080;border:1px solid var(--kh-edge);border-radius:11px;max-width:100%}
+#pane-home .kh-seg button{min-height:38px;border:1px solid transparent;background:transparent;color:var(--kh-muted);padding:6px 10px;border-radius:8px;font-size:13px;white-space:nowrap;font-weight:650}
+#pane-home .kh-seg button[aria-pressed="true"]{background:var(--kh-selected);border-color:#ffb36baf;color:#ffe1bc;box-shadow:inset 0 1px 0 #fff1d755,0 0 12px #ec984029}
+#pane-home .kh-range{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;color:var(--kh-muted);font-size:13px}
+#pane-home .kh-chart-total{display:flex;gap:9px;flex-wrap:wrap;align-items:baseline;margin:15px 0 8px}
+#pane-home .kh-chart-total strong{font-size:27px;font-weight:750;letter-spacing:-.6px}
+#pane-home .kh-delta{font-size:13px;font-weight:650;color:#a1efbd;background:#62d4a221;border-radius:6px;padding:4px 7px}
+#pane-home .kh-delta.negative{color:#ffb0ac;background:#ffb0ac20}
+#pane-home .kh-compare{color:var(--kh-muted);font-size:12px}
+#pane-home .kh-chart-wrap{display:flex;height:187px;gap:8px;margin-top:10px}
+#pane-home .kh-axis{display:flex;flex-direction:column;justify-content:space-between;flex:none;text-align:right;font-size:11px;color:var(--kh-muted);min-width:38px;padding:0 0 23px}
+#pane-home .kh-chart-scroll{min-width:0;flex:1;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#7199b3 #10283b;overscroll-behavior-x:contain;-webkit-user-select:none;user-select:none;touch-action:pan-x pan-y}
+#pane-home .kh-chart-body{position:relative;display:grid;gap:4px;width:100%;height:100%;min-width:0}
+#pane-home .kh-chart-body.long{min-width:calc(var(--days) * 26px)}
+#pane-home .kh-guides{position:absolute;inset:5px 0 23px;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none}
+#pane-home .kh-guides i{height:1px;width:100%;background:#b8def426}
+#pane-home .kh-bar-group{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;background:transparent;border:0;padding:0;min-width:0;border-radius:4px;color:var(--kh-muted);font-size:11px;z-index:1}
+#pane-home .kh-bars{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:2px;flex:1;width:100%;min-height:0}
+#pane-home .kh-bars i{display:block;width:min(17px,40%);border-radius:4px 4px 0 0;min-height:1px;background:#ffb36b;flex-shrink:0}
+#pane-home .kh-bars i.current{background:linear-gradient(#71e9f4,#29b3c9)}
+#pane-home .kh-bars i.missing{height:6px!important;background:transparent;border:1px dashed #b2c8d766;border-radius:3px;opacity:.8}
+#pane-home .kh-bar-group.selected{background:#b8def417}
+#pane-home .kh-bar-group.selected .kh-bars i:not(.missing){filter:brightness(1.12)}
+#pane-home .kh-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;color:var(--kh-muted);font-size:12px;margin-top:10px}
+#pane-home .kh-legend span{display:flex;gap:6px;align-items:center}#pane-home .kh-legend i{width:9px;height:9px;border-radius:3px;background:#ffb36b}#pane-home .kh-legend i.current{background:#53e0ec}#pane-home .kh-legend i.missing{background:transparent;border:1px dashed #c0d3e2}
+#pane-home .kh-detail{margin-top:11px;padding:10px 12px;border:1px solid #a6d6ee38;border-radius:11px;background:#0d2335aa;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#pane-home .kh-detail-date{grid-column:1/-1;color:#e4f2fb;font-weight:650;font-size:13px}
+#pane-home .kh-detail small{display:block;color:var(--kh-muted);font-size:12px;margin-bottom:4px}
+#pane-home .kh-detail b{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pane-home .kh-detail .kh-current{color:#53e0ec}#pane-home .kh-detail .kh-previous{color:#ffb36b}#pane-home .kh-detail .positive{color:#a1efbd}#pane-home .kh-detail .negative{color:#ffb0ac}
+#pane-home .kh-scroll-hint{margin:6px 0 0;color:var(--kh-muted);font-size:12px}
+#pane-home .kh-ops{display:flex;flex-direction:column;gap:13px}
+#pane-home .kh-stockline{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#pane-home .kh-stockline strong{font-size:30px;letter-spacing:-.65px}#pane-home .kh-stockline small{color:var(--kh-muted);font-size:13px}
+#pane-home .kh-stockbar,#pane-home .kh-track{height:8px;border-radius:8px;overflow:hidden;background:#091e3099}
+#pane-home .kh-stockbar i,#pane-home .kh-track i{height:100%;display:block;border-radius:5px;background:#53e0ec}
+#pane-home .kh-opline{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--kh-line)}
+#pane-home .kh-opline strong{display:block;font-size:14px;margin-bottom:4px}
+#pane-home .kh-opline small{display:block;color:var(--kh-muted);font-size:12px;line-height:1.4}
+#pane-home .kh-opline .kh-right{margin-left:auto;text-align:right}
+#pane-home .kh-badge{border-radius:20px;background:#ffb36b24;color:#ffcf99;padding:5px 8px;font-size:12px;font-weight:650;white-space:nowrap}
+#pane-home .kh-kai{background:linear-gradient(145deg,#2c566b75,#0e273b);border:1px solid #96d4e44b;border-radius:11px;padding:11px 12px;display:flex;align-items:flex-start;gap:9px;margin-top:auto}
+#pane-home .kh-kai strong{display:block;color:#b6f2f8;font-size:13px;margin:0 0 4px}#pane-home .kh-kai p{color:#d2e0eb;font-size:13px;line-height:1.45;margin:0}
+#pane-home .kh-textbtn{background:transparent;border:0;color:#ffbd7d;font-size:13px;font-weight:650;padding:7px 0;min-height:38px}
+#pane-home .kh-payment-list{display:grid;gap:12px;margin-top:13px}
+#pane-home .kh-payment{display:flex;align-items:center;gap:10px;min-width:0}
+#pane-home .kh-payment+.kh-payment{border-top:1px solid var(--kh-line);padding-top:12px}
+#pane-home .kh-payday{flex:none;min-width:47px;height:46px;display:grid;align-content:center;justify-items:center;line-height:1.08;background:#0d2335aa;color:#ffbd7d;border:1px solid #a6d6ee38;border-radius:9px;padding:3px}
+#pane-home .kh-payday b{font-size:18px}#pane-home .kh-payday small{text-transform:uppercase;font-size:11px;font-weight:650}
+#pane-home .kh-paydesc{flex:1;min-width:0}#pane-home .kh-paydesc strong{display:block;color:var(--kh-text);font-size:14px;margin-bottom:4px}#pane-home .kh-paydesc small{display:block;color:var(--kh-muted);font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+#pane-home .kh-amount{color:var(--kh-text);font-weight:750;font-size:16px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#pane-home .kh-mix{display:grid;gap:14px;margin-top:16px}
+#pane-home .kh-mix-label{display:flex;justify-content:space-between;gap:9px;margin-bottom:6px;font-size:13px;color:var(--kh-text);font-weight:600}
+#pane-home .kh-mix-label span:last-child{color:var(--kh-muted);text-align:right}
+#pane-home .kh-mix>div:nth-child(2) i{background:#84bfff}#pane-home .kh-mix>div:nth-child(3) i{background:#b3b9f0}#pane-home .kh-mix>div:nth-child(4) i{background:#ffb36b}
+#pane-home .kh-empty{color:var(--kh-muted);font-size:13px;line-height:1.45;padding:8px 0}
+#pane-home .kh-footer{color:var(--kh-muted);font-size:12px;text-align:right;margin-top:17px}
+@media(min-width:761px) and (max-width:1180px){
+  body.k124-home-active .k124-sidebar{width:69px;padding:12px 8px}body.k124-home-active .k124-sidebar .tab{width:52px;padding:11px;justify-content:center;font-size:0;gap:0}body.k124-home-active .k124-sidebar .tab .navico{font-size:18px;display:block}body.k124-home-active .k124-sidebrand{font-size:21px;padding:8px 0 17px;text-align:center}body.k124-home-active .k124-sidebrand small,body.k124-home-active .k124-navlabel,body.k124-home-active .k124-sidefoot{display:none}body.k124-home-active #k124SecurityOpen{font-size:0;text-align:center;padding:10px}body.k124-home-active #k124SecurityOpen:before{content:"⚙";font-size:19px}
+  body.k124-home-active.menu-open .k124-sidebar{width:246px;padding:20px 13px}body.k124-home-active.menu-open .k124-sidebar .tab{width:100%;font-size:14px;justify-content:flex-start;gap:12px;padding:12px 13px}body.k124-home-active.menu-open .k124-sidebrand{font-size:27px;text-align:left;padding:3px 13px 22px}body.k124-home-active.menu-open .k124-sidebrand small,body.k124-home-active.menu-open .k124-navlabel,body.k124-home-active.menu-open .k124-sidefoot{display:block}body.k124-home-active.menu-open #k124SecurityOpen{font-size:14px;text-align:left}body.k124-home-active.menu-open #k124SecurityOpen:before{content:none}
+  body.k124-home-active header.k124-header{padding-left:91px!important}#pane-home{margin-left:69px;padding-inline:20px}#pane-home .kh-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#pane-home .kh-value{font-size:29px}
+}
+@media(min-width:761px) and (max-width:950px){#pane-home .kh-mid,#pane-home .kh-bottom{grid-template-columns:1fr}#pane-home .kh-card{padding:19px}#pane-home .kh-seg button{min-height:44px}#pane-home .kh-chart-wrap{height:218px}}
+@media(max-width:760px){body.k124-home-active header.k124-header{padding:12px 14px!important}body.k124-home-active .k124-header .header-topline{align-items:center}#pane-home{margin:0;padding:5px 12px 22px}#pane-home .kh-top{flex-direction:column;align-items:flex-start;gap:12px}#pane-home .kh-tools{justify-content:flex-start;width:100%}#pane-home .kh-date,#pane-home .kh-refresh{min-height:44px}#pane-home .kh-top h1{font-size:29px}#pane-home .kh-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#pane-home .kh-card{padding:14px 12px}#pane-home .kh-value{font-size:clamp(21px,5.9vw,28px)}#pane-home .kh-kpi-label{font-size:13px;gap:6px;min-height:34px}#pane-home .kh-icon{width:29px;height:29px;font-size:17px}#pane-home .kh-kpi-foot{font-size:12px;gap:4px}#pane-home .kh-kpi-foot b{font-size:13px}#pane-home .kh-note{font-size:12px}#pane-home .kh-mid,#pane-home .kh-bottom{grid-template-columns:1fr;gap:12px;margin-top:12px}#pane-home .kh-range>span{display:none}#pane-home .kh-range .kh-seg{width:100%}#pane-home .kh-range button{flex:1}#pane-home .kh-seg button{min-height:44px;padding:6px 8px;font-size:12px}#pane-home .kh-chart-wrap{height:172px}#pane-home .kh-chart-body.long{min-width:calc(var(--days) * 35px)}#pane-home .kh-detail{padding:9px}#pane-home .kh-detail b{font-size:13px}#pane-home .kh-textbtn{min-height:44px;font-size:14px}#pane-home .kh-mix-label,#pane-home .kh-paydesc strong{font-size:13px}#pane-home .kh-amount{font-size:14px}#pane-home .kh-footer{text-align:left}#pane-home .kh-payment{gap:7px}}
+@media(max-width:365px){#pane-home .kh-metric{padding:11px 9px}#pane-home .kh-value{font-size:21px}#pane-home .kh-seg button{padding-inline:6px}#pane-home .kh-detail b{font-size:12px}#pane-home .kh-icon{width:26px;height:26px}#pane-home .kh-kpi-label{font-size:12px}}
+</style>
 </head>
-<body>
+<body class="k124-home-active">
 <div id="k124AccessGate" role="dialog" aria-modal="true" aria-labelledby="k124AccessTitle">
 <form id="k124AccessForm"><img src="./apple-touch-icon.png" alt="K124"><h2 id="k124AccessTitle">Acceso K124</h2><p id="k124AccessMessage" role="status">Comprobando sesión y cargando datos…</p><div id="k124Credentials" hidden><label for="k124Email">Correo electrónico</label><input id="k124Email" type="email" autocomplete="username" required><label for="k124Password">Contraseña</label><input id="k124Password" type="password" autocomplete="current-password" required><button id="k124Login" type="submit">Entrar</button></div><button id="k124Retry" type="button" hidden>Reintentar carga</button></form></div>
 
@@ -192,10 +302,11 @@ body:has(#pane-daily.active)>header{flex-shrink:0}
 <aside class="k124-sidebar" id="k124Sidebar">
  <div class="k124-sidebrand">K124 <small>GESTIÓN INTEGRAL</small></div>
  <div class="k124-navlabel">MENÚ PRINCIPAL</div>
- <button class="tab active" data-pane="daily"><span class="navico">▤</span>Parte diario</button>
+ <button class="tab active" data-pane="home" aria-label="Inicio"><span class="navico">▣</span>Inicio</button>
+ <button class="tab" data-pane="daily" aria-label="Parte diario"><span class="navico">▤</span>Parte diario</button>
  <button class="tab" data-pane="fuelhistory"><span class="navico">⛽</span>Añadir litros</button>
  <button class="tab" data-pane="control"><span class="navico">🛒</span>Tienda</button>
- <button class="tab" data-pane="logista"><span class="navico logista-mark">L</span>LOGISTA</button>
+ <button class="tab" data-pane="logista" aria-label="LOGISTA y STEF"><span class="navico logista-mark">L</span>LOGISTA / STEF</button>
  <button class="tab" data-pane="fuel"><span class="navico">◴</span>Resumen</button>
  <div class="k124-navlabel">INFORMES Y ESTADÍSTICAS</div>
  <button class="tab" data-pane="parts"><span class="navico">▥</span>Dashboard partes</button>
@@ -209,16 +320,48 @@ body:has(#pane-daily.active)>header{flex-shrink:0}
   <div class="header-brand"><div class="header-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="header-logo">K124<small>SL</small></div><div class="header-tag">GESTIÓN INTEGRAL</div></div>
   <button class="k124-menu-toggle" id="k124MenuToggle" aria-label="Abrir menú" aria-expanded="false">☰</button>
  </div>
- <div class="heading"><div class="eyebrow">K124 SL / GESTIÓN INTEGRAL</div><h1 id="mainHeading">Parte diario</h1><p id="mainSubheading">Control de ventas y liquidaciones</p></div>
+ <div class="heading"><div class="eyebrow">K124 SL / GESTIÓN INTEGRAL</div><h1 id="mainHeading">Inicio</h1><p id="mainSubheading">Actividad y resultados de K124</p></div>
 </header>
 
 <nav class="tabs" aria-label="Secciones del panel">
  <button class="tab" data-pane="daily">Parte diario</button>
  <button class="tab" data-pane="parts">Dashboard partes</button>
- <button class="tab active" data-pane="fuel">Ventas carburante</button>
+ <button class="tab active" data-pane="home">Inicio</button>
+ <button class="tab" data-pane="fuel">Ventas carburante</button>
  <button class="tab" data-pane="store">Ventas tienda</button>
 </nav>
-<section id="pane-daily" class="pane active"><iframe id="dailyFrame" data-src="../index.html?v=507b8da3" title="Parte diario K124" loading="lazy"></iframe></section>
+<main id="pane-home" class="pane active" aria-label="Inicio K124">
+ <div class="kh-top"><div><h1 id="khGreeting">Buenos días, Carlos.</h1><p id="khPartDate">Último parte: comprobando datos…</p></div><div class="kh-tools"><span class="kh-date" id="khDate">—</span><button class="kh-refresh" id="khRefresh" type="button" aria-label="Actualizar datos">↻ Actualizar</button></div></div>
+ <p class="kh-status" id="khStatus" role="status">Conectando con K124…</p>
+ <section class="kh-grid kh-metrics" aria-label="Indicadores principales">
+  <article class="kh-card kh-metric"><div class="kh-kpi-label"><span class="kh-icon" aria-hidden="true">⛽</span>Carburante</div><strong class="kh-value" id="khFuelDay">—</strong><small class="kh-note" id="khFuelNote">Último parte</small><div class="kh-kpi-foot"><span id="khFuelMonthLabel">Mes actual</span><b id="khFuelMonth">—</b></div></article>
+  <article class="kh-card kh-metric"><div class="kh-kpi-label"><span class="kh-icon" aria-hidden="true">▦</span>Tienda</div><strong class="kh-value" id="khStoreDay">—</strong><small class="kh-note" id="khStoreNote">Último parte</small><div class="kh-kpi-foot"><span id="khStoreMonthLabel">Mes actual</span><b id="khStoreMonth">—</b></div></article>
+  <article class="kh-card kh-metric"><div class="kh-kpi-label"><span class="kh-icon" aria-hidden="true">€</span>Margen carburante</div><strong class="kh-value" id="khMarginDay">—</strong><small class="kh-note" id="khMarginNote">Último parte</small><div class="kh-kpi-foot"><span id="khMarginMonthLabel">Mes actual</span><b id="khMarginMonth">—</b></div></article>
+  <article class="kh-card kh-metric"><div class="kh-kpi-label"><span class="kh-icon kh-gold" aria-hidden="true">▤</span>Próximo pago</div><strong class="kh-value" id="khPayNext">—</strong><small class="kh-note" id="khPayNote">LOGISTA + STEF</small><div class="kh-kpi-foot"><span>Vencimiento</span><b id="khPayDue">—</b></div></article>
+ </section>
+ <section class="kh-grid kh-mid">
+  <article class="kh-card"><div class="kh-cardhead"><div><h2>Evolución de ventas</h2><p class="kh-sub" id="khChartSubtitle">Mes actual</p></div><div class="kh-seg" aria-label="Indicador del gráfico"><button type="button" data-kh-chart="fuel" aria-pressed="true">Carburante</button><button type="button" data-kh-chart="store" aria-pressed="false">Tienda</button><button type="button" data-kh-chart="margin" aria-pressed="false">Margen</button></div></div>
+   <div class="kh-range"><span>Periodo</span><div class="kh-seg" aria-label="Periodo del gráfico"><button type="button" data-kh-range="7" aria-pressed="false">7 días</button><button type="button" data-kh-range="15" aria-pressed="true">15 días</button><button type="button" data-kh-range="month" aria-pressed="false">Mes completo</button></div></div>
+   <div class="kh-chart-total"><strong id="khChartTotal">—</strong><span class="kh-delta" id="khChartDelta" hidden></span><span class="kh-compare" id="khCompare"></span></div>
+   <div class="kh-chart-wrap"><div class="kh-axis" id="khAxis"></div><div class="kh-chart-scroll" id="khChartScroll"><div class="kh-chart-body" id="khChartBody"></div></div></div>
+   <p class="kh-scroll-hint" id="khScrollHint" hidden>Desliza el gráfico para consultar todos los días.</p>
+   <div class="kh-legend"><span><i class="current"></i><b id="khLegendCurrent">—</b></span><span><i></i><b id="khLegendPrevious">—</b></span><span><i class="missing"></i>Sin dato</span></div><div class="kh-detail" id="khDetail" aria-live="polite"></div>
+  </article>
+  <article class="kh-card kh-ops"><div class="kh-cardhead"><div><h2>Control de carburante</h2><p class="kh-sub">Existencias y cisternas</p></div><span class="kh-badge" id="khTankCount">6 tanques</span></div>
+   <div class="kh-stockline"><strong id="khStock">—</strong><small id="khStockPct">Sin lecturas</small></div><div class="kh-stockbar" aria-hidden="true"><i id="khStockFill" style="width:0%"></i></div><small class="kh-note" id="khStockDate">—</small>
+   <div class="kh-opline"><span class="kh-icon" aria-hidden="true">▣</span><div><strong id="khCisternTitle">Próxima cisterna</strong><small id="khCisternNote">Comprobando pedido…</small></div><div class="kh-right"><strong id="khCisternDate">—</strong></div></div>
+   <div class="kh-opline"><span class="kh-icon kh-gold" aria-hidden="true">◴</span><div><strong>Umbral de pedido</strong><small>33.000 L</small></div><span class="kh-badge kh-right" id="khStockAlert">—</span></div>
+   <div class="kh-kai"><span class="kh-icon" aria-hidden="true">K</span><div><strong>Control de existencias</strong><p id="khStockMessage">Esperando las últimas lecturas.</p></div></div><button class="kh-textbtn" data-kh-pane="daily" type="button">Ver parte diario</button>
+  </article>
+ </section>
+ <section class="kh-grid kh-bottom">
+  <article class="kh-card"><div class="kh-cardhead"><div><h2>Calendario de pagos</h2><p class="kh-sub" id="khPaymentsLabel">LOGISTA y STEF · próximos vencimientos</p></div><button class="kh-textbtn" type="button" data-kh-pane="logista">Ver detalle</button></div><div class="kh-payment-list" id="khPayments"><div class="kh-empty">Conectando con los pedidos…</div></div></article>
+  <article class="kh-card"><div class="kh-cardhead"><div><h2>Distribución de ventas</h2><p class="kh-sub" id="khMixLabel">Carburante · según sondas del mes</p></div><button class="kh-textbtn" type="button" data-kh-pane="fuel">Ver resumen</button></div><div class="kh-mix" id="khMix"><div class="kh-empty">Esperando datos…</div></div></article>
+ </section>
+ <div class="kh-footer">K124 SL · Inicio de solo lectura · <span id="khUpdated">—</span></div>
+</main>
+
+<section id="pane-daily" class="pane"><iframe id="dailyFrame" data-src="../index.html?v=507b8da3" title="Parte diario K124" loading="lazy"></iframe></section>
 <section id="pane-control" class="pane"><iframe id="controlFrame" data-src="../control-tienda/?v=f47b5de9" title="Control de tienda K124" loading="lazy"></iframe></section>
 <section id="pane-logista" class="pane"><iframe id="logistaFrame" data-src="../logista/?v=ac960f54" title="LOGISTA K124" loading="lazy"></iframe></section>
 <section id="pane-fuelhistory" class="pane"><iframe id="fuelHistoryFrame" data-src="https://calvovizcaino-star.github.io/Historico-Ventas-K124/?v=d0276d75" title="Histórico de ventas de carburante K124" loading="lazy"></iframe></section>
@@ -370,13 +513,15 @@ function bindGraphTip(el){
 }
 
 function showPane(name){
+ document.body.classList.toggle("k124-home-active",name==="home");
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.pane===name));
  document.querySelectorAll("main.pane,#pane-daily,#pane-control,#pane-logista,#pane-fuelhistory").forEach(p=>p.classList.toggle("active",p.id==="pane-"+name));
- const titles={daily:["Parte diario","Control de ventas y liquidaciones"],fuel:["Resumen general","Actividad y resultados de K124"],control:["Control de tienda","Ventas, artículos y comparativas"],logista:["LOGISTA","Albaranes, vencimientos y pagos"],fuelhistory:["Histórico de ventas","Control de ventas de carburante"],parts:["Dashboard partes","Lecturas de sondas y márgenes"],store:["Ventas tienda","Histórico y evolución de ventas"]};
+ const titles={home:["Inicio","Actividad y resultados de K124"],daily:["Parte diario","Control de ventas y liquidaciones"],fuel:["Resumen general","Actividad y resultados de K124"],control:["Control de tienda","Ventas, artículos y comparativas"],logista:["LOGISTA","Albaranes, vencimientos y pagos"],fuelhistory:["Histórico de ventas","Control de ventas de carburante"],parts:["Dashboard partes","Lecturas de sondas y márgenes"],store:["Ventas tienda","Histórico y evolución de ventas"]};
  const t=titles[name]||titles.daily;
  $("mainHeading").textContent=t[0];$("mainSubheading").textContent=t[1];
  if(name==="store")renderStore();
  if(name==="parts")renderParts();
+ if(name==="home"){khSafeRenderHome();void khLoadPayments();}
  document.body.classList.remove("menu-open");
  $("k124MenuToggle").setAttribute("aria-expanded","false");
  window.scrollTo({top:0,behavior:"instant"});
@@ -432,8 +577,8 @@ function simplifyFuelHistoryHeader(){
 }
 simplifyFuelHistoryHeader();
 
-$("k124MenuToggle").addEventListener("click",()=>document.body.classList.toggle("menu-open"));
-$("k124Scrim").addEventListener("click",()=>document.body.classList.remove("menu-open"));
+$("k124MenuToggle").addEventListener("click",()=>{const open=document.body.classList.toggle("menu-open");$("k124MenuToggle").setAttribute("aria-expanded",String(open));});
+$("k124Scrim").addEventListener("click",()=>{document.body.classList.remove("menu-open");$("k124MenuToggle").setAttribute("aria-expanded","false");});
 function renderParts(){
  const rows=dailyRows();
  const years=[...new Set(rows.map(r=>r.key.slice(0,4)))].sort().reverse();
@@ -519,8 +664,184 @@ function render(){
  if(!rows.length){$("monthlyRows").innerHTML='<tr><td colspan="4" class="empty">No hay datos en este periodo</td></tr>'}
  rows.forEach(x=>{const tr=document.createElement("tr");[new Date(Number(x.month.slice(0,4)),Number(x.month.slice(5,7))-1,1).toLocaleDateString("es-ES",{month:"long"}),num(x.liters)+" L",euro(x.margin),euro(x.store)].forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.append(td)});$("monthlyRows").append(tr)});
 }
+/* Inicio K124. Solo lectura: reutiliza la sesión y conjuntos originales. */
+let khMetric="fuel",khRange="15",khRows=[],khSelected=null,khPaymentDocs=null,khPaymentError="",khPaymentLoading=false,khPaymentGeneration=0,khMainLoaded=false;
+const KH_TANK_TARGETS=[21000,25000,5000,26000,4000,13000];
+const khDateFormatter=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Madrid",year:"numeric",month:"2-digit",day:"2-digit"});
+function khToday(){const p=Object.fromEntries(khDateFormatter.formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+"-"+p.month+"-"+p.day}
+function khDate(key,options={day:"numeric",month:"short"}){if(!validDate(key))return "—";const [y,m,d]=key.split("-").map(Number);return new Date(y,m-1,d,12).toLocaleDateString("es-ES",options)}
+function khNumber(x){if(x===null||x===undefined||x===""||typeof x==="boolean")return null;const n=Number(x);return Number.isFinite(n)?n:null}
+function khFmt(n,kind="fuel",cents=false){if(n===null||!Number.isFinite(n))return "—";return kind==="fuel"?new Intl.NumberFormat("es-ES",{useGrouping:"always",maximumFractionDigits:0}).format(n)+" L":new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR",minimumFractionDigits:cents?2:0,maximumFractionDigits:cents?2:0,useGrouping:"always"}).format(n)}
+function khText(id,value){$(id).textContent=value}
+function khEmpty(el,text){el.replaceChildren();const div=document.createElement("div");div.className="kh-empty";div.textContent=text;el.append(div)}
+function khSum(values){const found=values.filter(x=>x!==null&&Number.isFinite(x));return found.length?found.reduce((s,v)=>s+v,0):null}
+function khPercent(n){return (n>0?"+":"")+n.toLocaleString("es-ES",{minimumFractionDigits:1,maximumFractionDigits:1})+"%"}
+function khMonthLabel(key){return khDate(key+"-01",{month:"long",year:"numeric"})}
+function khCapFirst(s){return s.charAt(0).toUpperCase()+s.slice(1)}
+function khMaps(){
+ const fuel=new Map(dailyRows().map(r=>[r.key,khNumber(r.total)]));
+ const margin=new Map(),base=obj("k124_margen_diario_v1"),corr=obj("k124_margen_correcciones_v1");
+ for(const k of new Set([...Object.keys(base||{}),...Object.keys(corr||{})]))if(validDate(k))margin.set(k,khNumber(Object.hasOwn(corr,k)?corr[k]:base[k]));
+ const store=new Map(),data=obj("k124_ventas_tienda_v1");
+ for(const [month,entry] of Object.entries(data||{})){
+  if(!/^\d{4}-\d{2}$/.test(month)||!Array.isArray(entry?.filas))continue;
+  const [y,m]=month.split("-").map(Number),last=new Date(y,m,0).getDate();
+  for(const row of entry.filas){const day=Number(row?.dia);if(!Number.isInteger(day)||day<1||day>last)continue;const key=month+"-"+String(day).padStart(2,"0");store.set(key,khNumber(row.tienda??row.total));}
+ }
+ return {fuel,store,margin};
+}
+function khPeriodData(map,today,range){
+ const month=today.slice(0,7),y=Number(today.slice(0,4)),m=Number(today.slice(5,7)),priorMonth=(y-1)+"-"+String(m).padStart(2,"0");
+ const observed=[...map].filter(([k,v])=>k.startsWith(month+"-")&&k<=today&&v!==null&&Number.isFinite(v)).map(([k])=>k).sort();
+ if(!observed.length)return {rows:[],month,priorMonth,last:null};
+ const last=Number(observed.at(-1).slice(8)),start=range==="month"?1:Math.max(1,last-Number(range)+1);
+ const maxPrior=new Date(y-1,m,0).getDate(),rows=[];
+ for(let day=start;day<=last;day++){const d=String(day).padStart(2,"0"),date=month+"-"+d,prior=priorMonth+"-"+d;
+  rows.push({date,day,a:map.get(date)??null,b:day<=maxPrior?(map.get(prior)??null):null});
+ }
+ return {rows,month,priorMonth,last};
+}
+function khComparison(rows){
+ const comparable=rows.filter(r=>r.a!==null&&r.b!==null&&Number.isFinite(r.a)&&Number.isFinite(r.b));
+ const a=khSum(comparable.map(r=>r.a)),b=khSum(comparable.map(r=>r.b));
+ return {count:comparable.length,a,b,pct:b!==null&&b!==0?(a-b)/Math.abs(b)*100:null};
+}
+function khSelectBar(index){
+ const row=khRows[index];if(!row)return;
+ khSelected=row.date;
+ document.querySelectorAll("#khChartBody .kh-bar-group").forEach((el,i)=>{el.classList.toggle("selected",i===index);el.setAttribute("aria-pressed",String(i===index))});
+ const detail=$("khDetail");detail.replaceChildren();
+ const date=document.createElement("div");date.className="kh-detail-date";date.textContent=khDate(row.date,{day:"numeric",month:"long",year:"numeric"});detail.append(date);
+ const delta=row.a!==null&&row.b!==null?row.a-row.b:null;
+ for(const [label,value,cls] of [[row.date.slice(0,4),row.a,"kh-current"],[String(Number(row.date.slice(0,4))-1),row.b,"kh-previous"],["Diferencia",delta,delta===null?"":delta>=0?"positive":"negative"]]){
+  const el=document.createElement("div"),small=document.createElement("small"),b=document.createElement("b");small.textContent=label;b.className=cls;b.textContent=value===null?"Sin dato":(label==="Diferencia"&&value>0?"+":"")+khFmt(value,khMetric);el.append(small,b);detail.append(el);
+ }
+}
+function khUpdateChart(maps=khMaps(),resetScroll=false){
+ const today=khToday(),kind=khMetric,period=khPeriodData(maps[kind],today,khRange);khRows=period.rows;
+ const y=Number(period.month.slice(0,4));khText("khLegendCurrent",String(y));khText("khLegendPrevious",String(y-1));
+ khText("khChartSubtitle",period.rows.length?khCapFirst(khMonthLabel(period.month))+" · "+period.rows[0].day+"–"+period.last+(kind==="store"?" · Partes diarios":""):"Sin datos diarios del mes");
+ const total=khSum(period.rows.map(r=>r.a)),currentDays=period.rows.filter(r=>r.a!==null).length,comparison=khComparison(period.rows);
+ khText("khChartTotal",khFmt(total,kind));
+ const delta=$("khChartDelta");delta.hidden=comparison.pct===null;delta.classList.toggle("negative",(comparison.pct??0)<0);delta.textContent=comparison.pct===null?"":khPercent(comparison.pct);
+ khText("khCompare",!period.rows.length?"":comparison.count?comparison.count+" de "+currentDays+" días comparables con "+(y-1)+(comparison.pct===null?" · base 0":""):"Sin datos diarios de "+(y-1)+" para comparar");
+ const values=period.rows.flatMap(r=>[r.a,r.b]).filter(n=>n!==null&&Number.isFinite(n));
+ const max=Math.max(0,...values),min=Math.min(0,...values);
+ const magnitude=Math.max(max-min,1),base=Math.pow(10,Math.floor(Math.log10(magnitude/4))),step=Math.max(1,Math.ceil(magnitude/4/base)*base);
+ const lower=Math.floor(min/step)*step,upper=Math.max(lower+step*4,Math.ceil(max/step)*step),span=upper-lower;
+ const fmtAxis=n=>new Intl.NumberFormat("es-ES",{useGrouping:"always",maximumFractionDigits:0}).format(n);
+ $("khAxis").replaceChildren();for(let i=0;i<5;i++){const tick=document.createElement("span");tick.textContent=fmtAxis(upper-span*i/4);$("khAxis").append(tick)}
+ const root=$("khChartBody"),scroll=$("khChartScroll");root.replaceChildren();root.classList.toggle("long",period.rows.length>7);root.style.setProperty("--days",Math.max(1,period.rows.length));root.style.gridTemplateColumns="repeat("+Math.max(1,period.rows.length)+",minmax(0,1fr))";
+ const guides=document.createElement("div");guides.className="kh-guides";for(let i=0;i<5;i++)guides.append(document.createElement("i"));root.append(guides);
+ if(!period.rows.length){khEmpty($("khDetail"),"No hay partes diarios de este indicador para el mes actual.");$("khScrollHint").hidden=true;return}
+ for(const [i,row] of period.rows.entries()){
+  const b=document.createElement("button");b.type="button";b.className="kh-bar-group";b.setAttribute("aria-label",khDate(row.date)+": "+khFmt(row.a,kind)+" en "+y+", "+khFmt(row.b,kind)+" en "+(y-1));b.setAttribute("aria-pressed","false");
+  const bars=document.createElement("div");bars.className="kh-bars";
+  for(const [value,current] of [[row.b,false],[row.a,true]]){
+   const bar=document.createElement("i");bar.classList.toggle("current",current);
+   if(value===null){bar.classList.add("missing");bar.style.bottom=((0-lower)/span*100)+"%"}
+   else{bar.style.height=(Math.abs(value)/span*100)+"%";bar.style.minHeight=value===0?"2px":"1px";bar.style.bottom=((Math.min(value,0)-lower)/span*100)+"%"}
+   bar.style.position="absolute";bar.style.left=current?"51%":"8%";bars.append(bar)
+  }
+  const label=document.createElement("span");label.textContent=String(row.day)+(period.rows.length<=7?" "+monthNames[Number(period.month.slice(5))-1].toLowerCase():"");
+  b.append(bars,label);b.addEventListener("click",()=>khSelectBar(i));b.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")khSelectBar(i)});b.addEventListener("focus",()=>khSelectBar(i));root.append(b);
+ }
+ $("khScrollHint").hidden=!(scroll.clientWidth>0&&root.scrollWidth>scroll.clientWidth+2);
+ if(resetScroll)scroll.scrollLeft=0;
+ const selected=period.rows.findIndex(r=>r.date===khSelected);khSelectBar(selected>=0?selected:period.rows.length-1)
+}
+function khStoreMonthly(month,maps){const [y,m]=month.split("-"),actual=controlStoreData?.[y]?.[Number(m)-1];if(typeof actual==="number"&&Number.isFinite(actual))return {value:actual,label:"Control tienda"};return {value:khSum([...maps.store].filter(([k])=>k.startsWith(month+"-")).map(([,v])=>v)),label:"Partes diarios"}}
+function khSetKpi(dayId,noteId,monthId,labelId,kind,date,raw,monthly,monthLabel,map){
+ khText(dayId,khFmt(raw,kind));const previous=date?(Number(date.slice(0,4))-1)+date.slice(4):"";
+ const compare=previous?map.get(previous):null;const change=raw!==null&&compare!==null&&compare!==undefined&&compare!==0?khPercent((raw-compare)/Math.abs(compare)*100):null;
+ khText(noteId,date?(raw===null?"Sin dato · ":"Parte del ")+khDate(date)+(change?" · "+change:""):"Sin partes");
+ khText(monthId,khFmt(monthly,kind));khText(labelId,monthLabel)
+}
+function khRenderMix(rows,month){
+ const data=rows.filter(r=>r.key.startsWith(month+"-"));
+ khText("khMixLabel",khCapFirst(khMonthLabel(month))+" · según sondas");
+ const el=$("khMix");el.replaceChildren();
+ if(!data.length){khEmpty(el,"No hay desglose por producto en este mes.");return}
+ const items=[["Diésel e+","e"],["Gasolina 95","g95"],["Diésel e+10","e10"],["Gasolina 98","g98"]].map(([label,key])=>({label,value:khSum(data.map(r=>khNumber(r[key])))}));
+ const sum=khSum(items.map(x=>x.value)),percentOk=sum>0&&items.every(x=>x.value!==null&&x.value>=0);
+ for(const item of items){const row=document.createElement("div"),head=document.createElement("div"),name=document.createElement("span"),val=document.createElement("span"),track=document.createElement("div"),fill=document.createElement("i");head.className="kh-mix-label";name.textContent=item.label;const pct=percentOk?item.value/sum*100:null;val.textContent=(pct===null?"":Math.round(pct)+"% · ")+khFmt(item.value);head.append(name,val);track.className="kh-track";fill.style.width=(pct??0)+"%";track.append(fill);row.append(head,track);el.append(row)}
+}
+function khRenderStock(){
+ const tanks=obj("k124_sondas_actuales_v1"),valid=Array.isArray(tanks)&&tanks.length===6&&tanks.every(t=>khNumber(t?.actual)!==null&&khNumber(t.actual)>=0),stock=valid?khSum(tanks.map(t=>khNumber(t.actual))):null;
+ khText("khStock",khFmt(stock));khText("khTankCount",valid?"6 tanques":"Lectura incompleta");
+ const target=KH_TANK_TARGETS.reduce((a,b)=>a+b,0),pct=stock===null?null:stock/target*100;
+ khText("khStockPct",pct===null?"Sin lecturas completas":Math.round(pct)+"% del objetivo");$("khStockFill").style.width=pct===null?"0%":Math.min(100,Math.max(0,pct))+"%";
+ const date=valid?tanks[0]?.fecha:null;khText("khStockDate",date?"Lecturas del "+(validDate(date)?khDate(date,{day:"numeric",month:"short",year:"numeric"}):String(date)):"Sin fecha de lectura");
+ const order=obj("k124_pedido_pendiente_v1"),orderDate=order&&validDate(order.fecha)?order.fecha:null,received=order&&validDate(order.fechaLlegada)?order.fechaLlegada:null;
+ const liters=Array.isArray(order?.litros)?khSum(order.litros.map(khNumber)):null;
+ khText("khCisternTitle",received?"Cisterna recibida":"Próxima cisterna");khText("khCisternDate",received?khDate(received):orderDate?khDate(orderDate):"—");
+ khText("khCisternNote",received?(khFmt(liters)+" · llegada registrada"):orderDate?(khFmt(liters)+" previstos"):"Sin pedido guardado");
+ const alert=stock===null?"Sin datos":stock<=33000?"Revisar pedido":stock<=36000?"Vigilar":"Por encima";
+ khText("khStockAlert",alert);khText("khStockMessage",stock===null?"No hay lecturas completas de los seis tanques. Consulta el parte diario.":stock<=33000?"Las últimas lecturas están en el umbral de pedido o por debajo. Comprueba las sondas y los pedidos guardados.":stock<=36000?"Las últimas lecturas se acercan al umbral de 33.000 L. Revisa las existencias.":"Las últimas lecturas están por encima del umbral de pedido. Consulta el parte para ver el detalle.");
+}
+/* Agrupar únicamente pendientes en euros exactos (céntimos); nunca modificar pedidos. */
+function khPaymentGroups(docs){
+ const groups=new Map();let invalid=0,pending=0;
+ for(const item of docs){if(!item||item.paid)continue;pending++;const due=item.due,amount=khNumber(item.total);if(!validDate(due)||amount===null){invalid++;continue}
+  const [y,m,d]=due.split("-").map(Number);if(m<1||m>12||d<1||d>new Date(y,m,0).getDate()){invalid++;continue}
+  const month=due.slice(0,7),g=groups.get(month)||{month,dates:new Set(),logista:0,stef:0,count:0};g.dates.add(due);const provider=String(item.supplier||"LOGISTA").trim().toUpperCase()==="STEF"?"stef":"logista";g[provider]+=Math.round(amount*100);g.count++;groups.set(month,g)
+ }
+ return {groups:[...groups.values()].sort((a,b)=>a.month.localeCompare(b.month)).map(g=>({...g,dates:[...g.dates].sort(),total:g.logista+g.stef})),invalid,pending};
+}
+function khRenderPayments(){
+ const container=$("khPayments");container.replaceChildren();if(!Array.isArray(khPaymentDocs)){
+  khText("khPayNext","—");khText("khPayDue","—");khText("khPayNote","LOGISTA + STEF");khText("khPaymentsLabel","LOGISTA y STEF · próximos vencimientos");khEmpty(container,khPaymentError||"Conectando con los pedidos…");return;
+ }
+ const result=khPaymentGroups(khPaymentDocs),groups=result.groups,first=groups[0],today=khToday();
+ khText("khPayNext",first?khFmt(first.total/100,"store",true):result.invalid?"—":khFmt(0,"store",true));
+ khText("khPayDue",first?(first.dates.length===1?khDate(first.dates[0]):khMonthLabel(first.month)):"—");
+ khText("khPayNote",first?(first.dates[0]<today?"Pago pendiente vencido":"LOGISTA + STEF"):result.invalid?"Pedidos por revisar":"Sin pendientes");
+ khText("khPaymentsLabel",result.pending+" pedidos pendientes · LOGISTA y STEF");
+ for(const g of groups.slice(0,3)){
+  const pay=document.createElement("div"),day=document.createElement("div"),dayNum=document.createElement("b"),dayMonth=document.createElement("small"),desc=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small"),amount=document.createElement("span");
+  pay.className="kh-payment";day.className="kh-payday";dayNum.textContent=g.dates.length===1?g.dates[0].slice(8):"—";dayMonth.textContent=monthNames[Number(g.month.slice(5))-1];day.append(dayNum,dayMonth);
+  desc.className="kh-paydesc";title.textContent=khCapFirst(khMonthLabel(g.month))+(g.dates[0]<today?" · vencido":"");sub.textContent="LOGISTA "+khFmt(g.logista/100,"store",true)+" · STEF "+khFmt(g.stef/100,"store",true)+(g.dates.length>1?" · varios vencimientos":"");desc.append(title,sub);amount.className="kh-amount";amount.textContent=khFmt(g.total/100,"store",true);pay.append(day,desc,amount);container.append(pay)
+ }
+ if(!groups.length)khEmpty(container,result.invalid?"Hay pedidos pendientes sin datos de vencimiento o importe. Consulta el módulo de pedidos.":"No hay pedidos pendientes de pago.");
+ if(result.invalid||groups.length>3){const p=document.createElement("p");p.className="kh-sub";p.textContent=(result.invalid?result.invalid+" pedidos sin vencimiento o importe válido. ":"")+(groups.length>3?"Hay más meses pendientes en el módulo de pedidos.":"");container.append(p)}
+}
+async function khLoadPayments(){
+ if(khPaymentLoading||!khMainLoaded)return;khPaymentLoading=true;const generation=khPaymentGeneration;
+ try{
+  const {data,error}=await db.from("k124_datos").select("datos,updated_at").eq("id","logista").single();
+  if(error)throw error;
+  if(!Array.isArray(data?.datos?.logista_docs))throw new Error("No se pudieron verificar los pedidos.");
+  if(generation!==khPaymentGeneration)return;
+  khPaymentDocs=data.datos.logista_docs;khPaymentError="";
+ }catch(e){if(generation!==khPaymentGeneration)return;khPaymentDocs=null;khPaymentError="No se pudieron cargar los pedidos de la nube. Abre LOGISTA / STEF para comprobarlos."}
+ finally{if(generation===khPaymentGeneration){khPaymentLoading=false;khRenderPayments()}}
+}
+function khRenderHome(){
+ if(!khMainLoaded)return;
+ const today=khToday(),month=today.slice(0,7),maps=khMaps(),rows=dailyRows(),latest=rows.filter(r=>r.key<=today).at(-1)?.key??null;
+ const hour=Number(new Intl.DateTimeFormat("es-ES",{timeZone:"Europe/Madrid",hour:"numeric",hourCycle:"h23"}).format(new Date()));khText("khGreeting",(hour<14?"Buenos días":hour<21?"Buenas tardes":"Buenas noches")+", Carlos.");
+ khText("khDate",khCapFirst(khDate(today,{weekday:"long",day:"numeric",month:"long",year:"numeric"})));
+ khText("khPartDate",latest?"Último parte: "+khDate(latest,{day:"numeric",month:"long",year:"numeric"}):"No hay partes registrados");
+ const monthName=khCapFirst(khDate(month+"-01",{month:"long"})),m=monthlyData().find(x=>x.month===month),store=khStoreMonthly(month,maps);
+ const get=(map,key)=>key?map.get(key)??null:null;
+ const hasFuel=rows.some(r=>r.key.startsWith(month+"-"))||typeof salesHistory?.[month.slice(0,4)]?.[fuelMonths[Number(month.slice(5))-1]]==="number";
+ const monthMargin=khSum([...maps.margin].filter(([k])=>k.startsWith(month+"-")).map(([,v])=>v));
+ khSetKpi("khFuelDay","khFuelNote","khFuelMonth","khFuelMonthLabel","fuel",latest,get(maps.fuel,latest),hasFuel?khNumber(m?.liters):null,monthName,maps.fuel);
+ khSetKpi("khStoreDay","khStoreNote","khStoreMonth","khStoreMonthLabel","store",latest,get(maps.store,latest),store.value,monthName+" · "+store.label,maps.store);
+ khSetKpi("khMarginDay","khMarginNote","khMarginMonth","khMarginMonthLabel","margin",latest,get(maps.margin,latest),monthMargin,monthName,maps.margin);
+ khRenderStock();khRenderMix(rows,month);khUpdateChart(maps);khRenderPayments();
+ khText("khUpdated",lastUpdated?"Última sincronización: "+new Date(lastUpdated).toLocaleString("es-ES",{timeZone:"Europe/Madrid"}):"Sin fecha de sincronización");
+}
+function khStatus(text,error=false){khText("khStatus",text);$("khStatus").dataset.error=String(error)}
+function khSafeRenderHome(){try{khRenderHome()}catch(e){console.error("K124 inicio: no se pudo representar el resumen",e);khStatus("No se pudo mostrar el inicio. Los apartados originales siguen disponibles.",true)}}
+document.querySelectorAll("[data-kh-chart]").forEach(b=>b.addEventListener("click",()=>{khMetric=b.dataset.khChart;document.querySelectorAll("[data-kh-chart]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(khMainLoaded)khUpdateChart(khMaps(),true)}));
+document.querySelectorAll("[data-kh-range]").forEach(b=>b.addEventListener("click",()=>{khRange=b.dataset.khRange;document.querySelectorAll("[data-kh-range]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));if(khMainLoaded)khUpdateChart(khMaps(),true)}));
+document.querySelectorAll("[data-kh-pane]").forEach(b=>b.addEventListener("click",()=>showPane(b.dataset.khPane)));
+$("khRefresh").addEventListener("click",async()=>{if(loading)return;await load()});
+
 async function load(){
  if(loading)return;loading=true;
+ $("khRefresh").disabled=true;khStatus("Actualizando datos…");
  $("status").textContent="Actualizando datos…";$("error").innerHTML="";
  try{
   const {data,error}=await db.from("k124_datos").select("id,datos,updated_at").in("id",["principal","control_tienda","historico_ventas"]);
@@ -536,8 +857,9 @@ async function load(){
   if(![...$("month").options].some(o=>o.value===$("month").value))$("month").value="all";
   $("status").textContent="Conectado · todos los datos cargados";
   $("updated").textContent="Última sincronización: "+(lastUpdated?new Date(lastUpdated).toLocaleString("es-ES"):"sin fecha");
-  render();renderStore();renderParts();return true;
- }catch(e){$("status").textContent="No se pudo conectar con los datos";$("error").innerHTML='<div class="error"></div>';$("error").firstChild.textContent=e.message||"Error de conexión";return false}finally{loading=false}
+  render();renderStore();renderParts();
+   khMainLoaded=true;khStatus("Conectado · datos de K124 cargados");khSafeRenderHome();void khLoadPayments();return true;
+ }catch(e){khStatus("No se pudo actualizar. Los datos visibles pueden no estar al día.",true);$("status").textContent="No se pudo conectar con los datos";$("error").innerHTML='<div class="error"></div>';$("error").firstChild.textContent=e.message||"Error de conexión";return false}finally{loading=false;$("khRefresh").disabled=false}
 }
 $("year").addEventListener("change",render);$("month").addEventListener("change",render);$("refresh").addEventListener("click",load);
 const gate=$("k124AccessGate"),credentials=$("k124Credentials"),accessMessage=$("k124AccessMessage"),retry=$("k124Retry");
@@ -561,7 +883,7 @@ $("k124AccessForm").addEventListener("submit",async e=>{
  catch(e){requestLogin("No se pudo conectar. Inténtalo de nuevo.");}finally{button.disabled=false;}
 });
 retry.addEventListener("click",startAccess);
-db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){accessReady=false;document.querySelectorAll("iframe[data-src]").forEach(frame=>frame.removeAttribute("src"));shared={};salesHistory={};controlStoreData={};requestLogin("Sesión cerrada. Vuelve a acceder a K124.");}});
+db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){accessReady=false;document.querySelectorAll("iframe[data-src]").forEach(frame=>frame.removeAttribute("src"));shared={};salesHistory={};controlStoreData={};khMainLoaded=false;khPaymentGeneration++;khPaymentLoading=false;khPaymentDocs=null;khPaymentError="";khRows=[];khSelected=null;requestLogin("Sesión cerrada. Vuelve a acceder a K124.");}});
 
 // Seguridad: el código de sección es solo un bloqueo visual; Supabase autentica al usuario.
 const securityDialog=$("k124SecurityDialog");
