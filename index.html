@@ -659,7 +659,7 @@ html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!importa
  </section>
  <section class="panel">
   <div class="cabecera-vista"><h2>📅 Ventas por día</h2></div>
-  <p class="ayuda">Selecciona un día para consultar el detalle de sus turnos.</p>
+  <p class="ayuda">Selecciona un día para consultar sus importes y, cuando estén disponibles, sus turnos.</p>
   <div class="tabla-contenedor">
    <table class="tienda-tabla">
     <thead><tr><th>Día</th><th>Tienda</th><th>Efectivo</th><th>Tarjeta</th></tr></thead>
@@ -1271,6 +1271,13 @@ function leerTablaTienda(texto,fechaParte){
 }
 function parseIntES(v){return Number(String(v).replace(/\./g,"").replace(",", "."))}
 function euros(v){return Number(v||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €"}
+function importeTiendaDisponible(v){return v!==undefined&&v!==null&&String(v).trim()!==""&&Number.isFinite(Number(v))}
+function detalleImportesTienda(f){
+ const turnos=[["Efectivo mañana",f.efectivoManana],["Efectivo tarde",f.efectivoTarde],["Tarjeta mañana",f.tarjetaManana],["Tarjeta tarde",f.tarjetaTarde]];
+ const disponibles=turnos.filter(([,v])=>importeTiendaDisponible(v)).length;
+ if(!disponibles)return {items:[["Efectivo del día",f.efectivo],["Tarjeta del día",f.tarjeta]],nota:"El parte de este día no incluye el desglose por turnos. Se muestran los importes reales del día completo."};
+ return {items:turnos,nota:disponibles<turnos.length?"— indica que el parte no incluye ese importe por turno.":""};
+}
 function pintarDetalleTienda(f,filaTabla){
  const body=$("filasTienda");
  const anterior=body.querySelector(".tienda-detalle-fila");
@@ -1281,13 +1288,11 @@ function pintarDetalleTienda(f,filaTabla){
  const tr=document.createElement("tr");tr.className="tienda-detalle-fila";
  const td=document.createElement("td");td.colSpan=4;
  const caja=document.createElement("div");caja.className="tienda-detalle-inline";
- const titulo=document.createElement("div");titulo.className="tienda-detalle-titulo";titulo.textContent="🧾 Detalle de turnos · Día "+f.dia;caja.appendChild(titulo);
+ const titulo=document.createElement("div");titulo.className="tienda-detalle-titulo";titulo.textContent="🧾 Detalle del día "+f.dia;caja.appendChild(titulo);
  const grid=document.createElement("div");grid.className="tienda-detalle";
- const items=[
-  ["Efectivo mañana",f.efectivoManana],["Efectivo tarde",f.efectivoTarde],
-  ["Tarjeta mañana",f.tarjetaManana],["Tarjeta tarde",f.tarjetaTarde]
- ];
- items.forEach(([label,val])=>{const d=document.createElement("div");d.className="tienda-detalle-item";const a=document.createElement("span");a.textContent=label;const b=document.createElement("strong");b.textContent=euros(val);d.append(a,b);grid.appendChild(d)});
+ const {items,nota}=detalleImportesTienda(f);
+ if(nota){const aviso=document.createElement("p");aviso.className="ayuda";aviso.textContent=nota;caja.appendChild(aviso)}
+ items.forEach(([label,val])=>{const d=document.createElement("div");d.className="tienda-detalle-item";const a=document.createElement("span");a.textContent=label;const b=document.createElement("strong");b.textContent=importeTiendaDisponible(val)?euros(val):"—";d.append(a,b);grid.appendChild(d)});
  const total=document.createElement("div");total.className="tienda-dia-total";const a=document.createElement("span");a.textContent="TOTAL DEL DÍA";const b=document.createElement("strong");b.textContent=euros(f.total);total.append(a,b);grid.appendChild(total);
  caja.appendChild(grid);td.appendChild(caja);tr.appendChild(td);
  filaTabla.after(tr);
