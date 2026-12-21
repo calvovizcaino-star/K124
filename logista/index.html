@@ -225,6 +225,22 @@ header.top.k124-header{margin:0 0 0 calc(50% - 50vw)!important}
 /* Menú a la izquierda de la fila de sincronización, debajo de la cabecera */
 .sync-status-row{justify-content:space-between!important;align-items:center!important;min-height:42px!important}
 .sync-status-row .menu-toggle{flex:0 0 44px!important;width:44px!important;height:42px!important;margin:0!important;transform:none!important}
+
+#k124-accounting-pad{position:fixed;inset:auto 0 0;margin:auto auto max(8px,env(safe-area-inset-bottom));width:min(480px,calc(100% - 16px));max-width:480px;max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:14px;background:#1b1d20;color:#e7e8eb;border:1px solid #484c54;border-radius:16px;box-shadow:0 12px 36px #0009;z-index:10001}
+#k124-accounting-pad::backdrop{background:#0007}
+#k124-accounting-pad h2{color:#e7e8eb;font-size:16px;margin:0 0 8px;white-space:pre-line}
+#k124-accounting-pad input{box-sizing:border-box;display:block;width:100%;margin:0;padding:12px;background:#26292e;color:white;border:1px solid #737b89;border-radius:9px;font:700 26px/1.2 system-ui;text-align:right;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
+#k124-accounting-pad output{display:block;color:#b6bcc6;font-size:16px;text-align:right;min-height:26px;margin:6px 0;font-variant-numeric:tabular-nums}
+.k124-pad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#k124-accounting-pad button{min-width:0;width:100%;min-height:clamp(48px,8.5vh,64px);padding:4px;background:#303238;border:1px solid #484c54;border-radius:9px;color:#e7e8eb;font:700 clamp(24px,3.4vw,28px)/1 system-ui;cursor:pointer;touch-action:manipulation;margin:0}
+#k124-accounting-pad button:active{background:#464b54}
+#k124-accounting-pad button[data-key="+"]{color:#f2d2a4;background:#44382b;border-color:#826746}
+#k124-accounting-pad button[data-key="done"]{background:#293b33;color:#abdec0;border-color:#587c67;grid-column:1 / -1;font-size:17px}
+#k124-accounting-pad button[data-key="cancel"]{font-size:14px}
+#k124-accounting-pad button[data-key="clear"]{font-size:15px}
+#k124-accounting-pad button:disabled{opacity:.3;cursor:default}
+@media(max-height:500px){#k124-accounting-pad{padding:8px}#k124-accounting-pad button{min-height:32px;font-size:20px}#k124-accounting-pad input{padding:5px;font-size:20px}.k124-pad-grid{gap:4px}}
+
 </style></head><body>
 <header class="top k124-header">
  <div class="header-topline">
@@ -284,6 +300,41 @@ header.top.k124-header{margin:0 0 0 calc(50% - 50vw)!important}
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script>
+
+function k124PadTotal(value,integer=false,negative=true){
+ const s=String(value).trim();if(!s)return null;
+ let cents=0;for(const part of s.split("+")){const pattern=integer?/^-?\d+$/:/^-?\d+(?:[,.]\d{1,2})?$/;if(!pattern.test(part.trim()))return null;const n=Number(part.trim().replace(",","."));if(!Number.isFinite(n)||(!negative&&n<0))return null;cents+=integer?n:Math.round(n*100);if(!Number.isSafeInteger(cents))return null}
+ const total=integer?cents:cents/100;return !negative&&total<0?null:total;
+}
+let k124PadPending=false;
+function k124NumericPrompt(title,initial="",options={}){
+ if(k124PadPending)return Promise.resolve(null);
+ const integer=!!options.integer,negative=options.negative!==false;
+ const d=document.createElement("dialog");d.id="k124-accounting-pad";d.setAttribute("aria-label","Teclado numérico K124");
+ const heading=document.createElement("h2");heading.textContent=title;
+ const input=document.createElement("input");input.type="text";input.inputMode="none";input.autocomplete="off";input.setAttribute("aria-label",title);input.value=String(initial??"").replace(".",",");
+ const out=document.createElement("output");out.setAttribute("aria-live","polite");const grid=document.createElement("div");grid.className="k124-pad-grid";
+ const buttons=[["7","7"],["8","8"],["9","9"],["back","⌫"],["4","4"],["5","5"],["6","6"],["+","+"],["1","1"],["2","2"],["3","3"],["-","−"],[",",","],["0","0"],["clear","Borrar"],["cancel","Cancelar"],["done","Listo"]];
+ const formatter=new Intl.NumberFormat("es-ES",{minimumFractionDigits:integer?0:2,maximumFractionDigits:integer?0:2});
+ function refresh(){const v=k124PadTotal(input.value,integer,negative);out.textContent=v===null?(input.value?"Cantidad incompleta":"—"):formatter.format(v)+(integer?" L":" €");return v}
+ d.append(heading,input,out,grid);document.body.appendChild(d);k124PadPending=true;
+ return new Promise(resolve=>{
+  let finished=false;function finish(value){if(finished)return;finished=true;k124PadPending=false;if(d.open)d.close();d.remove();resolve(value)}
+  function accept(){const v=refresh();if(v===null){out.textContent="Introduce una cantidad válida";return}if((options.min!=null&&v<options.min)||(options.max!=null&&v>options.max)){out.textContent="Cantidad fuera del intervalo permitido";return}finish(integer?String(v):v.toFixed(2).replace(".",","))}
+  for(const [key,label] of buttons){const b=document.createElement("button");b.type="button";b.dataset.key=key;b.textContent=label;b.disabled=(key===","&&integer)||(key==="-"&&!negative);b.setAttribute("aria-label",key==="back"?"Borrar último carácter":key==="+"?"Sumar otro importe":key==="-"?"Signo negativo":label);grid.appendChild(b);
+   b.addEventListener("pointerdown",e=>e.preventDefault());b.addEventListener("click",()=>{if(key==="done"){accept();return}if(key==="cancel"){finish(null);return}let start=input.selectionStart??input.value.length,end=input.selectionEnd??start;let value=input.value;if(key==="clear"){value="";start=0}else if(key==="back"){if(start===end)start=Math.max(0,start-1);value=value.slice(0,start)+value.slice(end)}else{value=value.slice(0,start)+key+value.slice(end);start+=key.length}input.value=value;input.focus({preventScroll:true});input.setSelectionRange(start,start);refresh()});
+  }
+  input.addEventListener("input",refresh);d.addEventListener("keydown",event=>{if(event.key==="Enter"&&event.target===input){event.preventDefault();accept()}});
+  d.addEventListener("cancel",e=>{e.preventDefault();finish(null)});d.addEventListener("close",()=>finish(null));d.showModal();input.focus({preventScroll:true});input.select();refresh();
+ });
+}
+const k124NumericSelector='#total';
+function k124PrepareNumeric(f){if(f.closest("#k124-accounting-pad")||f.dataset.k124PadPrepared)return;f.dataset.k124PadPrepared="1";f.dataset.k124PadInteger=String(f.inputMode==="numeric"||(f.type==="number"&&f.step!==""&&Number(f.step)>=1));f.inputMode="none"}
+document.querySelectorAll(k124NumericSelector).forEach(k124PrepareNumeric);
+new MutationObserver(records=>{for(const r of records)for(const el of r.addedNodes)if(el.nodeType===1){if(el.matches?.(k124NumericSelector))k124PrepareNumeric(el);el.querySelectorAll?.(k124NumericSelector).forEach(k124PrepareNumeric)}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",async event=>{const f=event.target.closest?.("input[data-k124-pad-prepared]");if(!f||f.disabled||f.readOnly||k124PadPending)return;const integer=f.dataset.k124PadInteger==="true";const min=f.min===""?undefined:Number(f.min),max=f.max===""?undefined:Number(f.max);const v=await k124NumericPrompt(f.getAttribute("aria-label")||f.placeholder||"Cantidad",f.value,{integer,negative:min===undefined||min<0,min,max});if(v===null||!f.isConnected||f.disabled||f.readOnly)return;f.value=f.type==="number"?v.replace(",","."):v;f.dispatchEvent(new Event("input",{bubbles:true}));f.dispatchEvent(new Event("change",{bubbles:true}));});
+
+
 
 const $=x=>document.getElementById(x),fmt=n=>Number(n||0).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
 const SUPABASE_URL="https://nkbmgtffoxwyfbeznver.supabase.co";
