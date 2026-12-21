@@ -270,8 +270,65 @@ body.k124-home-active{background:radial-gradient(ellipse at 2% 94%,#087e88 0,tra
 @media(max-width:760px){body.k124-home-active header.k124-header{padding:12px 14px!important}body.k124-home-active .k124-header .header-topline{align-items:center}#pane-home{margin:0;padding:5px 12px 22px}#pane-home .kh-top{flex-direction:column;align-items:flex-start;gap:12px}#pane-home .kh-tools{justify-content:flex-start;width:100%}#pane-home .kh-date,#pane-home .kh-refresh{min-height:44px}#pane-home .kh-top h1{font-size:29px}#pane-home .kh-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#pane-home .kh-card{padding:14px 12px}#pane-home .kh-value{font-size:clamp(21px,5.9vw,28px)}#pane-home .kh-kpi-label{font-size:13px;gap:6px;min-height:34px}#pane-home .kh-icon{width:29px;height:29px;font-size:17px}#pane-home .kh-kpi-foot{font-size:12px;gap:4px}#pane-home .kh-kpi-foot b{font-size:13px}#pane-home .kh-note{font-size:12px}#pane-home .kh-mid,#pane-home .kh-bottom{grid-template-columns:1fr;gap:12px;margin-top:12px}#pane-home .kh-range>span{display:none}#pane-home .kh-range .kh-seg{width:100%}#pane-home .kh-range button{flex:1}#pane-home .kh-seg button{min-height:44px;padding:6px 8px;font-size:12px}#pane-home .kh-chart-wrap{height:172px}#pane-home .kh-chart-body.long{min-width:calc(var(--days) * 35px)}#pane-home .kh-detail{padding:9px}#pane-home .kh-detail b{font-size:13px}#pane-home .kh-textbtn{min-height:44px;font-size:14px}#pane-home .kh-mix-label,#pane-home .kh-paydesc strong{font-size:13px}#pane-home .kh-amount{font-size:14px}#pane-home .kh-footer{text-align:left}#pane-home .kh-payment{gap:7px}}
 @media(max-width:365px){#pane-home .kh-metric{padding:11px 9px}#pane-home .kh-value{font-size:21px}#pane-home .kh-seg button{padding-inline:6px}#pane-home .kh-detail b{font-size:12px}#pane-home .kh-icon{width:26px;height:26px}#pane-home .kh-kpi-label{font-size:12px}}
 </style>
+<style id="k124UnifiedStyles">
+/* The dashboard keeps one tablet-inspired visual language across all sections. */
+body.k124-home-active{color-scheme:dark;--bg:#10283b;--ink:#f2f7fc;--muted:#c0d3e2;--line:#b8def44a;--blue:#bceaff;--blue2:#53e0ec;--orange:#ffb36b;--green:#a1efbd}
+body.k124-home-active #pane-fuel,body.k124-home-active #pane-parts,body.k124-home-active #pane-store{max-width:1600px;margin:6px 0 30px 246px;padding:0 24px 24px;min-width:0}
+body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .card{background:linear-gradient(155deg,#d2f0ff24,#43759e12 60%,#05132029),rgba(11,38,57,.8);border:1px solid #b8def44a;color:#f2f7fc;border-radius:17px;box-shadow:inset 0 1px 0 #e7f7ff20,0 8px 24px #07182746}
+body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .kpi strong,body.k124-home-active .store-repsol>strong{color:#f2f7fc;font-weight:760}
+body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .toolbar h1{font-size:clamp(24px,3vw,34px);letter-spacing:-.7px}
+body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .grid{gap:14px}
+body.k124-home-active #pane-parts .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .two{gap:14px}
+body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) :is(select,button){min-height:44px;background:linear-gradient(150deg,#d9f3ff2e,#5286aa14 58%,#081b2b38),#17374b;color:#f2f7fc;border-color:#b8def44a}
+body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) th{background:#17374b;color:#c0d3e2}
+body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .bar{background:linear-gradient(#71e9f4,#29b3c9)}
+body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .bar.orange,body.k124-home-active .storechart .bar{background:linear-gradient(#ffce91,#ee984f)}
+body.k124-home-active .track{background:#091e3080}
+body.k124-home-active .fill{background:linear-gradient(90deg,#53e0ec,#84bfff)}
+body.k124-home-active :is(.store-left-title,.store-repsol-title){background:linear-gradient(145deg,#79e6e52b,#0d30406b),#17374b;border:1px solid #b8def44a;box-shadow:inset 0 1px 0 #e7f7ff20}
+body.k124-home-active .error{background:#3e332a;color:#ffd19d;border-color:#ffb36b70}
+body.k124-home-active .k124-header .heading{display:none}
+body.k124-home-active:is([data-k124-pane="daily"],[data-k124-pane="control"],[data-k124-pane="logista"],[data-k124-pane="fuelhistory"]) .k124-header .heading{display:block;margin:10px 0 0}
+body.k124-home-active .k124-header .heading .eyebrow,body.k124-home-active .k124-header .heading p{display:none}
+body.k124-home-active .k124-header .heading h1{font-size:clamp(22px,3vw,30px);letter-spacing:-.5px}
+body.k124-home-active:is([data-k124-pane="daily"],[data-k124-pane="control"],[data-k124-pane="logista"],[data-k124-pane="fuelhistory"]){height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.k124-home-active:is([data-k124-pane="daily"],[data-k124-pane="control"],[data-k124-pane="logista"],[data-k124-pane="fuelhistory"])>header{flex-shrink:0}
+body.k124-home-active :is(#pane-daily,#pane-control,#pane-logista,#pane-fuelhistory).active{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;overflow:hidden;padding:0 24px 10px 270px;margin:0!important}
+body.k124-home-active :is(#dailyFrame,#controlFrame,#logistaFrame,#fuelHistoryFrame){display:block;min-width:0;min-height:0!important;height:100%!important;flex:1;border:1px solid #b8def44a;border-radius:15px;background:#10283b}
+#k124AddPart{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:11px 13px;border:1px solid #ffb36b90;border-radius:10px;color:#ffe1bc;background:linear-gradient(150deg,#ffc48140,#89715429 65%,#13263547);font-size:14px;font-weight:700;cursor:pointer;text-align:left;box-shadow:inset 0 1px 0 #fff1d733}
+#k124AddPart .navico{width:22px;text-align:center;font-size:23px}
+#k124AddPart:disabled{opacity:.55;cursor:wait}
+#k124PartFile{position:absolute;width:1px;height:1px;left:-10000px;overflow:hidden;opacity:0}
+#k124ImportStatus{padding:10px 12px;margin:0 0 8px;border:1px solid #b8def44a;border-radius:11px;background:#17374b;color:#c0d3e2;font-size:13px;line-height:1.45;overflow-wrap:anywhere;flex-shrink:0}
+#k124ImportStatus[data-state="success"]{color:#a1efbd;background:#193e38;border-color:#82d9af70}
+#k124ImportStatus[data-state="error"]{color:#ffd19d;background:#3e332a;border-color:#ffb36b70}
+#k124ImportStatus[hidden]{display:none}
+#k124AccessGate{background:radial-gradient(ellipse at 2% 94%,#087e88 0,transparent 42%),radial-gradient(ellipse at 100% 96%,#a14b20 0,transparent 42%),#10283b}
+#k124AccessGate form,#k124SecurityDialog{background:linear-gradient(155deg,#294b61,#142e43)!important;color:#f2f7fc!important;border-color:#b8def44a!important;box-shadow:0 12px 55px #041b4680}
+#k124AccessGate :is(h2,p,label),#k124SecurityDialog :is(h2,p,label){color:#e1edf6!important}
+#k124AccessGate input,#k124SecurityDialog input{background:#10283b!important;color:#f2f7fc!important;border-color:#b8def44a!important}
+#k124AccessGate button,#k124SecurityDialog button{background:#24465b!important;color:#f2f7fc!important;border-color:#b8def44a!important;min-height:44px}
+#k124AccessGate #k124Login,#k124SecurityDialog .security-primary{background:linear-gradient(145deg,#347b98,#20516d)!important}
+@media(min-width:761px) and (max-width:1180px){
+ body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store){margin-left:69px;padding-inline:20px}
+ body.k124-home-active :is(#pane-daily,#pane-control,#pane-logista,#pane-fuelhistory).active{padding-left:89px;padding-right:20px}
+ body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.k124-home-active #k124AddPart{width:52px;padding:11px;justify-content:center;gap:0;font-size:0}
+ body.k124-home-active.menu-open #k124AddPart{width:100%;justify-content:flex-start;padding:11px 13px;gap:12px;font-size:14px}
+}
+@media(max-width:760px){
+ body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store){margin:0 0 24px;padding:4px 12px 20px}
+ body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .two{grid-template-columns:1fr}
+ body.k124-home-active :is(#pane-daily,#pane-control,#pane-logista,#pane-fuelhistory).active{padding:0 8px 6px}
+ body.k124-home-active :is(#dailyFrame,#controlFrame,#logistaFrame,#fuelHistoryFrame){border-radius:11px}
+ body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) .filters{max-width:100%;flex-wrap:wrap}
+ body.k124-home-active :is(#pane-fuel,#pane-parts,#pane-store) select{font-size:16px;min-width:0}
+}
+</style>
 </head>
-<body class="k124-home-active">
+<body class="k124-home-active" data-k124-pane="home">
 <div id="k124AccessGate" role="dialog" aria-modal="true" aria-labelledby="k124AccessTitle">
 <form id="k124AccessForm"><img src="./apple-touch-icon.png" alt="K124"><h2 id="k124AccessTitle">Acceso K124</h2><p id="k124AccessMessage" role="status">Comprobando sesión y cargando datos…</p><div id="k124Credentials" hidden><label for="k124Email">Correo electrónico</label><input id="k124Email" type="email" autocomplete="username" required><label for="k124Password">Contraseña</label><input id="k124Password" type="password" autocomplete="current-password" required><button id="k124Login" type="submit">Entrar</button></div><button id="k124Retry" type="button" hidden>Reintentar carga</button></form></div>
 
@@ -303,6 +360,8 @@ body.k124-home-active{background:radial-gradient(ellipse at 2% 94%,#087e88 0,tra
  <div class="k124-sidebrand">K124 <small>GESTIÓN INTEGRAL</small></div>
  <div class="k124-navlabel">MENÚ PRINCIPAL</div>
  <button class="tab active" data-pane="home" aria-label="Inicio"><span class="navico">▣</span>Inicio</button>
+ <button type="button" id="k124AddPart" aria-label="Añadir parte"><span class="navico" aria-hidden="true">＋</span>Añadir parte</button>
+ <input id="k124PartFile" type="file" accept=".txt,text/plain" tabindex="-1" aria-hidden="true">
  <button class="tab" data-pane="daily" aria-label="Parte diario"><span class="navico">▤</span>Parte diario</button>
  <button class="tab" data-pane="fuelhistory"><span class="navico">⛽</span>Añadir litros</button>
  <button class="tab" data-pane="control"><span class="navico">🛒</span>Tienda</button>
@@ -361,7 +420,7 @@ body.k124-home-active{background:radial-gradient(ellipse at 2% 94%,#087e88 0,tra
  <div class="kh-footer">K124 SL · Inicio de solo lectura · <span id="khUpdated">—</span></div>
 </main>
 
-<section id="pane-daily" class="pane"><iframe id="dailyFrame" data-src="../index.html?v=507b8da3" title="Parte diario K124" loading="lazy"></iframe></section>
+<section id="pane-daily" class="pane"><p id="k124ImportStatus" role="status" aria-live="polite" hidden></p><iframe id="dailyFrame" data-src="../index.html?v=tema-20261221-part" title="Parte diario K124" loading="lazy"></iframe></section>
 <section id="pane-control" class="pane"><iframe id="controlFrame" data-src="../control-tienda/?v=f47b5de9" title="Control de tienda K124" loading="lazy"></iframe></section>
 <section id="pane-logista" class="pane"><iframe id="logistaFrame" data-src="../logista/?v=ac960f54" title="LOGISTA K124" loading="lazy"></iframe></section>
 <section id="pane-fuelhistory" class="pane"><iframe id="fuelHistoryFrame" data-src="https://calvovizcaino-star.github.io/Historico-Ventas-K124/?v=d0276d75" title="Histórico de ventas de carburante K124" loading="lazy"></iframe></section>
@@ -416,6 +475,133 @@ body.k124-home-active{background:radial-gradient(ellipse at 2% 94%,#087e88 0,tra
  </section>
  <section class="card section"><h2>Detalle diario</h2><div class="store-table"><table><thead><tr><th>Día</th><th>Ventas</th><th>Efectivo</th><th>Tarjeta</th></tr></thead><tbody id="storeRows"></tbody></table></div></section>
 </main>
+<template id="k124EmbeddedTheme"><style>
+/* K124 tablet palette — applied by the dashboard only, to its same-origin frames.
+   Original module layouts, IDs, event handlers and standalone appearance are preserved. */
+html[data-k124-theme]{
+ color-scheme:dark;--kh-txt:#f2f7fc;--kh-muted:#c0d3e2;--kh-line:#b8def44a;
+ --kh-glass:linear-gradient(155deg,#d2f0ff24,#43759e12 60%,#05132029),#142e43;
+ --kh-soft:linear-gradient(155deg,#d2f0ff17,#43759e0a),#17374b;
+ --kh-input:#10283b;--kh-button:linear-gradient(150deg,#d9f3ff2e,#5286aa14 58%,#081b2b38),#17374b;
+ --kh-active:linear-gradient(150deg,#ffc48140,#89715429 65%,#13263547),#26394a;
+ --kh-mesh:radial-gradient(ellipse at 2% 94%,#087e8838 0,transparent 42%),radial-gradient(ellipse at 100% 96%,#a14b203a 0,transparent 42%),radial-gradient(ellipse at 94% 7%,#244d8360 0,transparent 45%),#10283b;
+ --bg:#10283b;--ink:#f2f7fc;--muted:#c0d3e2;--line:#b8def44a;--white:#233f53;--txt:#f2f7fc;--panel:#17374b;--green:#a1efbd;--red:#ffb0ac;
+ --fondo:#10283b;--texto:#f2f7fc;--borde:#b8def44a;--azul:#bceaff;--azul-claro:#24465b;--azul-vivo:#53d9e8;
+ --g:#bceaff;--g2:#245879;
+ background:var(--kh-mesh);scrollbar-color:#7199b3 #10283b;
+}
+html[data-k124-theme] body{background:transparent!important;color:var(--kh-txt)!important;min-height:100vh;min-width:0}
+html[data-k124-theme] :is(main,.wrap){min-width:0}
+html[data-k124-theme] :is(h1,h2,h3,h4){color:var(--kh-txt)!important}
+html[data-k124-theme] :is(.card,.panel,.chartbox,.tablebox,.compare-stat,.record-card,.month,.app-page,#pending,#history,#mainMenuPanel,#dueMenuPanel){
+ background:var(--kh-glass)!important;border-color:var(--kh-line)!important;color:var(--kh-txt)!important;
+ border-radius:17px!important;box-shadow:inset 0 1px 0 #e7f7ff20,0 8px 24px #07182746!important;min-width:0;
+}
+html[data-k124-theme] :is(.label,.kicker,.sub,.small,.muted,.note,.ayuda,.legend,.pie,.foot,.status,.intro p,label,small,.card .label,.card .small,.month span){color:var(--kh-muted)!important}
+html[data-k124-theme] :is(.value,.big,.amount,.record-value,.card .value,.month strong){color:var(--kh-txt)!important}
+html[data-k124-theme] :is(input:not([type=file]):not([type=checkbox]):not([type=radio]),select,textarea){
+ color-scheme:dark!important;background:var(--kh-input)!important;color:var(--kh-txt)!important;border-color:var(--kh-line)!important;
+ max-width:100%;font-size:max(16px,1em);
+}
+html[data-k124-theme] :is(input,textarea)::placeholder{color:#b4c9d8!important;opacity:.85}
+html[data-k124-theme] :is(input,select,textarea,button):focus-visible{outline:2px solid #ffbd7d!important;outline-offset:2px}
+html[data-k124-theme] :is(button:disabled,input:disabled,select:disabled){opacity:.58;cursor:default}
+html[data-k124-theme] :is(.principal,.save,.manual-add,.green,.btn:not(.alt),.btn-guardar-correccion){
+ background:linear-gradient(145deg,#347b98,#20516d)!important;color:#fff!important;border:1px solid #9eddec79!important;box-shadow:inset 0 1px 0 #e7f7ff25!important;
+}
+html[data-k124-theme] :is(.secundario,.white,.btn.alt,.selector-txt,.btn-lapiz,.btn-corregir,.backup-action,.back-home,.form-cancel,.menu-choice,.small:is(button),.pending-month-nav button,.payment-nav button,.estadisticas-indice button){
+ background:var(--kh-button)!important;color:var(--kh-txt)!important;border:1px solid var(--kh-line)!important;
+}
+html[data-k124-theme] :is(.tab,.pestana,.tabs button){background:var(--kh-button)!important;color:var(--kh-muted)!important;border-color:var(--kh-line)!important}
+html[data-k124-theme] :is(.tab.active,.pestana.activa,.tabs .on){
+ background:var(--kh-active)!important;color:#ffe1bc!important;border:1px solid #ffb36baf!important;
+ box-shadow:inset 0 1px 0 #fff1d755,0 0 12px #ec984029!important;
+}
+html[data-k124-theme] :is(.menu-pop,.menu-resumen-desplegable,.menu-dropdown,.menu-panel,dialog,.modal-descargas-caja,#k124CloudModal .caja,#manualPanel){
+ background:#142e43!important;color:var(--kh-txt)!important;border-color:var(--kh-line)!important;box-shadow:0 12px 35px #06131f99!important;
+}
+html[data-k124-theme] #manualPanel:not([hidden]){box-shadow:0 0 0 100vmax #07172f99,0 16px 48px #07172f88!important}
+html[data-k124-theme] :is(.menu-item,.opcion-menu-resumen,.menu-label){background:transparent!important;color:var(--kh-txt)!important}
+html[data-k124-theme] :is(.menu-item,.opcion-menu-resumen,.menu-choice):hover{background:#7199b333!important;color:#ffcf99!important}
+html[data-k124-theme] :is(table,.report-table){background:transparent!important;color:var(--kh-txt)!important}
+html[data-k124-theme] :is(td,th){border-color:var(--kh-line)!important;color:var(--kh-txt)}
+html[data-k124-theme] th{background:#163748!important;color:var(--kh-muted)!important}
+html[data-k124-theme] tfoot td{background:#24465b!important;color:var(--kh-txt)!important}
+html[data-k124-theme] :is(.bar:not(.barwrap .bar),.track,.art-track,.sonda-barra,.barra-linea,.estadistica-barra-fondo){background:#091e3080!important}
+html[data-k124-theme] .note{background:#172f43!important;border-color:var(--kh-line)!important}
+html[data-k124-theme] :is(.positive,.up,.positive-blue,.etiqueta-corregido,.marca-dia-corregido){color:#a1efbd!important}
+html[data-k124-theme] :is(.negative,.down,.negative-red){color:#ffb0ac!important}
+html[data-k124-theme] :is(.exito,.toast,.alert-panel.good,.pay-month-all,.status.paid){background:#193e38!important;color:#a1efbd!important;border-color:#82d9af70!important}
+html[data-k124-theme] :is(.mensaje:not(.exito),.pedido-alerta,.alert-panel:not(.good),.unpay-btn,.payment-unpay){background:#3e332a!important;color:#ffd19d!important;border-color:#ffb36b70!important}
+html[data-k124-theme] :is(.pedido-aviso-max,.delete-btn){background:#492d36!important;color:#ffb0ac!important;border-color:#ff9d9770!important}
+html[data-k124-theme] :is(.bar i,.sonda-barra span,.fill,.art-track i){box-shadow:0 0 8px #53e0ec18}
+html[data-k124-theme] svg text{fill:#c0d3e2!important}
+html[data-k124-theme] svg text[fill="white"],html[data-k124-theme] svg text[fill="#fff"]{fill:#f2f7fc!important}
+html[data-k124-theme] .sync-status-row .status{background:#10283b!important;color:#c0d3e2!important;border-color:var(--kh-line)!important}
+/* Daily: all panels and the fixed subnavigation, including corrections and stock. */
+html[data-k124-theme="daily"] :is(.tarjeta,.resumen-kpi,.resumen-comparacion,.tienda-dia-inicio,.tienda-kpi,.tienda-total,.tienda-detalle-item,.tienda-dia-total,.tienda-vacio,.tienda-detalle-inline,.anual-datos-extra>div,.anual-pie,.correccion-dia,.estadisticas-comparacion,.comparativa-subtitulo,.comparativa-selector,.comparativa-metricas>div,.sonda-pedido,.pedido-total,.pedido-preview,.objetivo-anual,.art-bombonas-grid div,.forecast-main,.forecast-grid>div,.fila-cisterna-dia,.detalle-cisterna-dia td,.tienda-detalle-fila td){
+ background:var(--kh-soft)!important;border-color:var(--kh-line)!important;color:var(--kh-txt)!important;
+}
+html[data-k124-theme="daily"] :is(.resumen-kpi strong,.tienda-dia-inicio strong,.tienda-kpi strong,.tienda-total strong,.tienda-detalle-item strong,.tienda-dia-total strong,.descarga-fila strong,.estadisticas-donut-centro,.comparativa-selector>strong,.comparativa-metricas span,.mes-anual-nombre,.mes-total-litros strong,.sonda-pedido strong,.objetivo-titulo,.control-line strong,.art-bombonas-grid strong,.forecast-head,.forecast-main strong,.forecast-grid strong,.forecast-fold>summary,.control-prevision summary,.tienda-detalle-titulo){color:var(--kh-txt)!important}
+html[data-k124-theme="daily"] :is(.resumen-kpi span,.tienda-kpi span,.tienda-dia-inicio span,.tienda-total span,.tarjeta span,.tienda-detalle-item span,.tienda-dia-total span,.anual-datos-extra span,.etiqueta-barra,.anual-leyenda,.tienda-leyenda,.etiqueta-periodo,.mes-total-litros span,.sonda-pedido .porcentaje,.forecast-grid span,.comparativa-fila small,.estadisticas-filtros label){color:var(--kh-muted)!important}
+html[data-k124-theme="daily"] .anual-datos-extra strong{color:var(--kh-txt)!important}
+html[data-k124-theme="daily"] :is(th,td):nth-child(even){background:#1b3c50!important}
+html[data-k124-theme="daily"] .tienda-tabla tbody tr.seleccionado td{background:#3b5f72!important;color:#fff!important}
+html[data-k124-theme="daily"] .estadisticas-donut::before{background:#17374b!important}
+html[data-k124-theme="daily"] .barra-pestanas{background:#10283bf2!important;border-color:var(--kh-line)!important;box-shadow:0 -4px 20px #06131f66!important}
+html[data-k124-theme="daily"] .barra-pestanas .pestana{min-height:44px}
+html[data-k124-theme="daily"] .control-line .control-alerta{color:#ffd19d!important}
+html[data-k124-theme="daily"] .panel [style*="background:#fff8e8"]{background:#3e332a!important;border-color:#ffb36b70!important}
+/* Shop: figures, SVG charts, bottom status, manual form. */
+html[data-k124-theme="control"] #storeFormWrap :is(#storeDate,#storeAmount){background:#10283b!important;color:#f2f7fc!important;border-color:var(--kh-line)!important;color-scheme:dark!important}
+html[data-k124-theme="control"] #storeFormWrap #storeDate::-webkit-date-and-time-value{color:#f2f7fc!important}
+html[data-k124-theme="control"] #storeFormWrap :is(.note,.label,.muted,#storeCurrent){color:var(--kh-muted)!important}
+html[data-k124-theme="control"] #storeFormWrap .note{background:#172f43!important;border-color:var(--kh-line)!important}
+html[data-k124-theme="control"] .bottom{background:#10283bf2!important;border-color:var(--kh-line)!important;color:var(--kh-muted)!important}
+html[data-k124-theme="control"] .bottom b{color:var(--kh-txt)!important}
+html[data-k124-theme="control"] .card .value{white-space:normal;overflow-wrap:anywhere}
+html[data-k124-theme="control"] :is(.drop,.chart-tip){background:#172f43!important;border-color:var(--kh-line)!important}
+/* Logistics: explicit badges and actions preserve each supplier and payment state. */
+html[data-k124-theme="logista"] :is(.month-title,.pending-month-nav,.supplier-filter,.due-group,.due-menu-item,.payment-total,.legacy-details,.tabs){
+ background:var(--kh-soft)!important;color:var(--kh-txt)!important;border-color:var(--kh-line)!important;
+}
+html[data-k124-theme="logista"] :is(.due-title,.due-menu-item summary,.legacy-details summary,.payment-row strong,.legacy-payments h3){color:var(--kh-txt)!important}
+html[data-k124-theme="logista"] .supplier-logista{background:#173f62!important;color:#bceaff!important;border-color:#84bfff70!important}
+html[data-k124-theme="logista"] .supplier-stef{background:#443427!important;color:#ffd19d!important;border-color:#ffb36b70!important}
+html[data-k124-theme="logista"] .status:not(.paid){background:#3e332a!important;color:#ffd19d!important}
+html[data-k124-theme="logista"] .sync-status-row .status{background:#10283b!important;color:#c0d3e2!important}
+html[data-k124-theme="logista"] .edit-btn{background:var(--kh-button)!important;color:#bceaff!important;border-color:var(--kh-line)!important}
+html[data-k124-theme="logista"] .payment-unpay{background:#3e332a!important;color:#ffd19d!important;border-color:#ffb36b70!important}
+/* Histórico uses a canvas with baked-in grid and axis colours. Keep its plotting surface readable. */
+html[data-k124-theme="fuelhistory"] .chartbox canvas{background:#dcecf4;border-radius:10px;padding:3px}
+html[data-k124-theme="fuelhistory"] #manualPanel input{background:#10283b!important;color:#f2f7fc!important}
+html[data-k124-theme="fuelhistory"] #manualPanel [style*="background:#f2f5f8"]{background:#17374b!important;color:#c0d3e2!important}
+html[data-k124-theme="fuelhistory"] #manualPanel [style*="background:#fff5eb"]{background:#3e332a!important;color:#ffd19d!important;border-color:#ffb36b70!important}
+/* Embedded module controls stay available, with one compact heading in the parent. */
+html[data-k124-theme="daily"] header,
+html[data-k124-theme="control"] header.k124-header,
+html[data-k124-theme="logista"] header.k124-header,
+html[data-k124-theme="fuelhistory"] header{
+ background:transparent!important;box-shadow:none!important;border:0!important;
+}
+html[data-k124-theme] header:before,html[data-k124-theme] header:after{display:none!important}
+html[data-k124-theme="daily"] :is(.boton-menu-resumen),html[data-k124-theme="control"] .menu-trigger,html[data-k124-theme="logista"] .menu-toggle,html[data-k124-theme="fuelhistory"] .menu-btn{background:var(--kh-button)!important;color:#ffbd7d!important;border:1px solid #ffb36b80!important;box-shadow:none!important}
+html[data-k124-theme="daily"] main{padding-top:46px!important}
+html[data-k124-theme="control"] .wrap{padding-top:45px!important}
+html[data-k124-theme="logista"] main{padding-top:45px!important}
+html[data-k124-theme="fuelhistory"] header{display:flex!important;align-items:center;justify-content:space-between;flex-direction:row-reverse;gap:12px;padding:8px 14px!important;min-height:46px!important;overflow:visible!important}
+html[data-k124-theme="fuelhistory"] header .top{display:block}
+html[data-k124-theme="fuelhistory"] header .brand,html[data-k124-theme="fuelhistory"] header .heading{display:none!important}
+html[data-k124-theme="fuelhistory"] header>div[style]{margin:0!important}
+html[data-k124-theme="fuelhistory"] #syncFuel{background:var(--kh-button)!important;color:var(--kh-txt)!important;border-color:var(--kh-line)!important}
+@media(max-width:600px){
+ html[data-k124-theme] :is(.card,.panel,.chartbox){padding:12px}
+ html[data-k124-theme] :is(.tabs button,.tab,.pestana){min-height:42px}
+ html[data-k124-theme="logista"] main{padding-left:10px;padding-right:10px}
+ html[data-k124-theme="control"] #metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html[data-k124-theme="control"] #yearTable td,html[data-k124-theme="control"] #yearTable th{padding:10px 6px}
+}
+</style></template>
 <script defer src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2";
@@ -513,10 +699,10 @@ function bindGraphTip(el){
 }
 
 function showPane(name){
- document.body.classList.toggle("k124-home-active",name==="home");
+ document.body.dataset.k124Pane=name;
  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.pane===name));
  document.querySelectorAll("main.pane,#pane-daily,#pane-control,#pane-logista,#pane-fuelhistory").forEach(p=>p.classList.toggle("active",p.id==="pane-"+name));
- const titles={home:["Inicio","Actividad y resultados de K124"],daily:["Parte diario","Control de ventas y liquidaciones"],fuel:["Resumen general","Actividad y resultados de K124"],control:["Control de tienda","Ventas, artículos y comparativas"],logista:["LOGISTA","Albaranes, vencimientos y pagos"],fuelhistory:["Histórico de ventas","Control de ventas de carburante"],parts:["Dashboard partes","Lecturas de sondas y márgenes"],store:["Ventas tienda","Histórico y evolución de ventas"]};
+ const titles={home:["Inicio","Actividad y resultados de K124"],daily:["Parte diario","Control de ventas y liquidaciones"],fuel:["Resumen general","Actividad y resultados de K124"],control:["Control de tienda","Ventas, artículos y comparativas"],logista:["LOGISTA / STEF","Albaranes, vencimientos y pagos"],fuelhistory:["Histórico de ventas","Control de ventas de carburante"],parts:["Dashboard partes","Lecturas de sondas y márgenes"],store:["Ventas tienda","Histórico y evolución de ventas"]};
  const t=titles[name]||titles.daily;
  $("mainHeading").textContent=t[0];$("mainSubheading").textContent=t[1];
  if(name==="store")renderStore();
@@ -576,6 +762,21 @@ function simplifyFuelHistoryHeader(){
  if(frame.contentDocument?.readyState==="complete")apply();
 }
 simplifyFuelHistoryHeader();
+// The same-origin modules retain their original code. Apply the theme only inside this dashboard.
+function applyEmbeddedTheme(frameId,kind){
+ const frame=$(frameId);
+ const apply=()=>{
+  try{
+   const doc=frame.contentDocument;if(!doc?.head||doc.URL==="about:blank"||!frame.getAttribute("src"))return;
+   if(doc.getElementById("k124EmbeddedThemeStyle"))return;
+   doc.documentElement.dataset.k124Theme=kind;
+   const style=doc.importNode($("k124EmbeddedTheme").content.querySelector("style"),true);
+   style.id="k124EmbeddedThemeStyle";doc.head.appendChild(style);
+  }catch(error){console.warn("No se pudo aplicar el tema a "+frameId,error);}
+ };
+ frame.addEventListener("load",apply);if(frame.contentDocument?.readyState==="complete")apply();
+}
+[["dailyFrame","daily"],["controlFrame","control"],["logistaFrame","logista"],["fuelHistoryFrame","fuelhistory"]].forEach(([id,kind])=>applyEmbeddedTheme(id,kind));
 
 $("k124MenuToggle").addEventListener("click",()=>{const open=document.body.classList.toggle("menu-open");$("k124MenuToggle").setAttribute("aria-expanded",String(open));});
 $("k124Scrim").addEventListener("click",()=>{document.body.classList.remove("menu-open");$("k124MenuToggle").setAttribute("aria-expanded","false");});
@@ -884,6 +1085,57 @@ $("k124AccessForm").addEventListener("submit",async e=>{
 });
 retry.addEventListener("click",startAccess);
 db.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){accessReady=false;document.querySelectorAll("iframe[data-src]").forEach(frame=>frame.removeAttribute("src"));shared={};salesHistory={};controlStoreData={};khMainLoaded=false;khPaymentGeneration++;khPaymentLoading=false;khPaymentDocs=null;khPaymentError="";khRows=[];khSelected=null;requestLogin("Sesión cerrada. Vuelve a acceder a K124.");}});
+
+
+// Shortcut to the existing TXT reader. No parsing or storage is duplicated in the dashboard.
+let k124ImportBusy=false;
+const importInput=$("k124PartFile"),importButton=$("k124AddPart"),importStatus=$("k124ImportStatus");
+function partImportStatus(text,state="working"){importStatus.hidden=false;importStatus.dataset.state=state;importStatus.textContent=text;}
+importButton.addEventListener("click",()=>{
+ if(!gate.hidden||!accessReady||k124ImportBusy)return;
+ // Keep the OS file chooser in the user's original tap gesture, including iOS.
+ importInput.value="";
+ importInput.click();
+});
+async function waitPartReader(frame,previous=null){
+ const expires=performance.now()+25000;
+ while(performance.now()<expires){
+  if(!accessReady||!gate.hidden)throw new Error("La sesión de K124 se ha cerrado.");
+  try{const reader=frame.contentWindow?.k124DashboardImport;if(typeof reader==="function"&&reader!==previous)return reader;}catch{}
+  await new Promise(resolve=>setTimeout(resolve,150));
+ }
+ throw new Error("El lector no está disponible. Actualiza el dashboard y vuelve a elegir el parte.");
+}
+importInput.addEventListener("change",async()=>{
+ const file=importInput.files?.[0];if(!file||k124ImportBusy)return;
+ if(!accessReady||!gate.hidden)return;
+ k124ImportBusy=true;importButton.disabled=true;showPane("daily");
+ partImportStatus("Leyendo "+file.name+"…");
+ const frame=$("dailyFrame");
+ try{
+  if(!/\.txt$/i.test(file.name))throw new Error("Selecciona un parte diario en formato TXT.");
+  let reader=await waitPartReader(frame);
+  let result=await reader(file);
+  // A stale frame must reload cloud data BEFORE accepting any import.
+  if(result?.code==="STALE"){
+   partImportStatus("Actualizando el Parte diario antes de leer el TXT…");
+   frame.src=frame.dataset.src;
+   reader=await waitPartReader(frame,reader);result=await reader(file);
+  }
+  if(!result?.ok){
+   partImportStatus(result?.message||"No se pudo leer el parte.","error");
+   if(result?.reload)frame.src=frame.dataset.src;
+   return;
+  }
+  if(!result.saved){
+   partImportStatus("Parte "+result.date+" leído, pero no se ha podido confirmar el guardado en la nube. Comprueba la conexión y vuelve a intentarlo.","error");
+   return;
+  }
+  let refreshed=false;try{refreshed=await load();}catch{}
+  partImportStatus("Parte "+result.date+" leído y guardado en la nube."+(!refreshed?" Actualiza el Inicio para ver las cifras nuevas.":""),"success");
+ }catch(error){partImportStatus(error.message||"No se pudo importar el TXT.","error");}
+ finally{k124ImportBusy=false;importButton.disabled=false;importInput.value="";}
+});
 
 // Seguridad: el código de sección es solo un bloqueo visual; Supabase autentica al usuario.
 const securityDialog=$("k124SecurityDialog");
