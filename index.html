@@ -526,6 +526,22 @@ html.k124-embedded main{width:calc(100% - 24px)!important;max-width:none!importa
 .forecast-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#073b83}.forecast-head select{width:auto;max-width:100%;font-size:12px}.forecast-main{background:#edf5ff;border:1px solid #d5e5f6;border-radius:12px;padding:14px;text-align:center;margin:10px 0;display:grid;gap:4px;color:#52647d}.forecast-main strong{font-size:28px;color:#073b83}.forecast-main small{font-weight:600}.forecast-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.forecast-grid>div{background:white;border:1px solid #d5e5f6;border-radius:9px;padding:10px;display:grid;gap:4px;min-width:0}.forecast-grid span{font-size:12px;color:#52647d}.forecast-grid strong{font-size:15px;color:#102c53}
 
 .forecast-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;padding:6px 0;color:#073b83;font-weight:700;cursor:pointer}.forecast-fold>summary::-webkit-details-marker{display:none}.forecast-fold>summary:after{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin-right:4px;flex-shrink:0}.forecast-fold[open]>summary:after{transform:rotate(225deg)}.forecast-fold[open]>.forecast-head{margin-top:12px}
+
+#k124-accounting-pad{position:fixed;inset:auto 0 0;margin:auto auto max(8px,env(safe-area-inset-bottom));width:min(480px,calc(100% - 16px));max-width:480px;max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box;padding:14px;background:#1b1d20;color:#e7e8eb;border:1px solid #484c54;border-radius:16px;box-shadow:0 12px 36px #0009;z-index:10001}
+#k124-accounting-pad::backdrop{background:#0007}
+#k124-accounting-pad h2{color:#e7e8eb;font-size:16px;margin:0 0 8px;white-space:pre-line}
+#k124-accounting-pad input{box-sizing:border-box;display:block;width:100%;margin:0;padding:12px;background:#26292e;color:white;border:1px solid #737b89;border-radius:9px;font:700 26px/1.2 system-ui;text-align:right;font-variant-numeric:tabular-nums;user-select:text;-webkit-user-select:text}
+#k124-accounting-pad output{display:block;color:#b6bcc6;font-size:16px;text-align:right;min-height:26px;margin:6px 0;font-variant-numeric:tabular-nums}
+.k124-pad-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#k124-accounting-pad button{min-width:0;width:100%;min-height:clamp(48px,8.5vh,64px);padding:4px;background:#303238;border:1px solid #484c54;border-radius:9px;color:#e7e8eb;font:700 clamp(24px,3.4vw,28px)/1 system-ui;cursor:pointer;touch-action:manipulation;margin:0}
+#k124-accounting-pad button:active{background:#464b54}
+#k124-accounting-pad button[data-key="+"]{color:#f2d2a4;background:#44382b;border-color:#826746}
+#k124-accounting-pad button[data-key="done"]{background:#293b33;color:#abdec0;border-color:#587c67;grid-column:1 / -1;font-size:17px}
+#k124-accounting-pad button[data-key="cancel"]{font-size:14px}
+#k124-accounting-pad button[data-key="clear"]{font-size:15px}
+#k124-accounting-pad button:disabled{opacity:.3;cursor:default}
+@media(max-height:500px){#k124-accounting-pad{padding:8px}#k124-accounting-pad button{min-height:32px;font-size:20px}#k124-accounting-pad input{padding:5px;font-size:20px}.k124-pad-grid{gap:4px}}
+
 </style><script>if(window.self!==window.top)document.documentElement.classList.add("k124-embedded");</script>
 </head>
 <body>
@@ -845,6 +861,40 @@ Selecciona la fecha prevista para completar el mensaje.</div>
 <script type="module">
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+function k124PadTotal(value,integer=false,negative=true){
+ const s=String(value).trim();if(!s)return null;
+ let cents=0;for(const part of s.split("+")){const pattern=integer?/^-?\d+$/:/^-?\d+(?:[,.]\d{1,2})?$/;if(!pattern.test(part.trim()))return null;const n=Number(part.trim().replace(",","."));if(!Number.isFinite(n)||(!negative&&n<0))return null;cents+=integer?n:Math.round(n*100);if(!Number.isSafeInteger(cents))return null}
+ const total=integer?cents:cents/100;return !negative&&total<0?null:total;
+}
+let k124PadPending=false;
+function k124NumericPrompt(title,initial="",options={}){
+ if(k124PadPending)return Promise.resolve(null);
+ const integer=!!options.integer,negative=options.negative!==false;
+ const d=document.createElement("dialog");d.id="k124-accounting-pad";d.setAttribute("aria-label","Teclado numérico K124");
+ const heading=document.createElement("h2");heading.textContent=title;
+ const input=document.createElement("input");input.type="text";input.inputMode="none";input.autocomplete="off";input.setAttribute("aria-label",title);input.value=String(initial??"").replace(".",",");
+ const out=document.createElement("output");out.setAttribute("aria-live","polite");const grid=document.createElement("div");grid.className="k124-pad-grid";
+ const buttons=[["7","7"],["8","8"],["9","9"],["back","⌫"],["4","4"],["5","5"],["6","6"],["+","+"],["1","1"],["2","2"],["3","3"],["-","−"],[",",","],["0","0"],["clear","Borrar"],["cancel","Cancelar"],["done","Listo"]];
+ const formatter=new Intl.NumberFormat("es-ES",{minimumFractionDigits:integer?0:2,maximumFractionDigits:integer?0:2});
+ function refresh(){const v=k124PadTotal(input.value,integer,negative);out.textContent=v===null?(input.value?"Cantidad incompleta":"—"):formatter.format(v)+(integer?" L":" €");return v}
+ d.append(heading,input,out,grid);document.body.appendChild(d);k124PadPending=true;
+ return new Promise(resolve=>{
+  let finished=false;function finish(value){if(finished)return;finished=true;k124PadPending=false;if(d.open)d.close();d.remove();resolve(value)}
+  function accept(){const v=refresh();if(v===null){out.textContent="Introduce una cantidad válida";return}if((options.min!=null&&v<options.min)||(options.max!=null&&v>options.max)){out.textContent="Cantidad fuera del intervalo permitido";return}finish(integer?String(v):v.toFixed(2).replace(".",","))}
+  for(const [key,label] of buttons){const b=document.createElement("button");b.type="button";b.dataset.key=key;b.textContent=label;b.disabled=(key===","&&integer)||(key==="-"&&!negative);b.setAttribute("aria-label",key==="back"?"Borrar último carácter":key==="+"?"Sumar otro importe":key==="-"?"Signo negativo":label);grid.appendChild(b);
+   b.addEventListener("pointerdown",e=>e.preventDefault());b.addEventListener("click",()=>{if(key==="done"){accept();return}if(key==="cancel"){finish(null);return}let start=input.selectionStart??input.value.length,end=input.selectionEnd??start;let value=input.value;if(key==="clear"){value="";start=0}else if(key==="back"){if(start===end)start=Math.max(0,start-1);value=value.slice(0,start)+value.slice(end)}else{value=value.slice(0,start)+key+value.slice(end);start+=key.length}input.value=value;input.focus({preventScroll:true});input.setSelectionRange(start,start);refresh()});
+  }
+  input.addEventListener("input",refresh);d.addEventListener("keydown",event=>{if(event.key==="Enter"&&event.target===input){event.preventDefault();accept()}});
+  d.addEventListener("cancel",e=>{e.preventDefault();finish(null)});d.addEventListener("close",()=>finish(null));d.showModal();input.focus({preventScroll:true});input.select();refresh();
+ });
+}
+const k124NumericSelector='input[type="number"],input[inputmode="numeric"],input[inputmode="decimal"]';
+function k124PrepareNumeric(f){if(f.closest("#k124-accounting-pad")||f.dataset.k124PadPrepared)return;f.dataset.k124PadPrepared="1";f.dataset.k124PadInteger=String(f.inputMode==="numeric"||(f.type==="number"&&f.step!==""&&Number(f.step)>=1));f.inputMode="none"}
+document.querySelectorAll(k124NumericSelector).forEach(k124PrepareNumeric);
+new MutationObserver(records=>{for(const r of records)for(const el of r.addedNodes)if(el.nodeType===1){if(el.matches?.(k124NumericSelector))k124PrepareNumeric(el);el.querySelectorAll?.(k124NumericSelector).forEach(k124PrepareNumeric)}}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",async event=>{const f=event.target.closest?.("input[data-k124-pad-prepared]");if(!f||f.disabled||f.readOnly||k124PadPending)return;const integer=f.dataset.k124PadInteger==="true";const min=f.min===""?undefined:Number(f.min),max=f.max===""?undefined:Number(f.max);const v=await k124NumericPrompt(f.getAttribute("aria-label")||f.placeholder||"Cantidad",f.value,{integer,negative:min===undefined||min<0,min,max});if(v===null||!f.isConnected||f.disabled||f.readOnly)return;f.value=f.type==="number"?v.replace(",","."):v;f.dispatchEvent(new Event("input",{bubbles:true}));f.dispatchEvent(new Event("change",{bubbles:true}));});
+
 const K124_SUPABASE_URL="https://nkbmgtffoxwyfbeznver.supabase.co";
 const K124_SUPABASE_KEY="sb_publishable_8uTKDFTAGjEDxghIYDG5ng_OT8L26R_";
 const k124Supabase=createClient(K124_SUPABASE_URL,K124_SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -1001,7 +1051,7 @@ let correccionesMargen=leerCorreccionesMargen();
 function leerCorreccionesMargen(){try{const d=JSON.parse(localStorage.getItem(CLAVE_MARGEN_CORR)||"{}");return d&&typeof d==="object"?d:{}}catch(e){return {}}}
 function guardarCorreccionesMargen(){localStorage.setItem(CLAVE_MARGEN_CORR,JSON.stringify(correccionesMargen))}
 function valorMargenDia(k){return Object.prototype.hasOwnProperty.call(correccionesMargen,k)?Number(correccionesMargen[k]):Number(margenesDiarios[k])}
-function editarMargenDia(k){if(!k124Admin)return;const actual=valorMargenDia(k);const entrada=prompt("Introduce el margen correcto del "+formatoClave(k)+" (en euros):",String(actual).replace(".",","));if(entrada===null)return;const limpio=entrada.trim().replace(/\s/g,"").replace(",",".");const valor=Number(limpio);if(!Number.isFinite(valor)){alert("Introduce una cantidad válida.");return}correccionesMargen[k]=valor;guardarCorreccionesMargen();margenesDiarios[k]=valor;guardarMargenesDiarios();pintarMargen();pintarResumenGeneral();pintarEstadisticas();alert("Margen corregido y guardado en la nube.");}
+async function editarMargenDia(k){if(!k124Admin)return;const actual=valorMargenDia(k);const entrada=await k124NumericPrompt("Margen del "+formatoClave(k)+" (€)",String(actual).replace(".",","));if(entrada===null||!k124Admin)return;const limpio=entrada.trim().replace(/\s/g,"").replace(",",".");const valor=Number(limpio);if(!Number.isFinite(valor)){alert("Introduce una cantidad válida.");return}correccionesMargen[k]=valor;guardarCorreccionesMargen();margenesDiarios[k]=valor;guardarMargenesDiarios();pintarMargen();pintarResumenGeneral();pintarEstadisticas();alert("Margen corregido y guardado en la nube.");}
 
 const CLAVE_ANUAL="k124_resumen_anual_v1";
 const MESES_LARGOS=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
@@ -1273,12 +1323,12 @@ function leerLiquidacionesMensuales(){try{const d=JSON.parse(localStorage.getIte
 let liquidacionesMensuales=leerLiquidacionesMensuales();
 if(!liquidacionesMensuales["2026"]){liquidacionesMensuales["2026"]={...LIQUIDACION_2026};localStorage.setItem(CLAVE_LIQUIDACION_MENSUAL,JSON.stringify(liquidacionesMensuales))}
 function guardarLiquidacionesMensuales(){localStorage.setItem(CLAVE_LIQUIDACION_MENSUAL,JSON.stringify(liquidacionesMensuales))}
-function editarLiquidacionMes(ano,mes){
+async function editarLiquidacionMes(ano,mes){
  if(!k124Admin)return;
  const actual=liquidacionesMensuales[ano]?.[mes];
  const nombre=new Date(Number(ano),Number(mes)-1,1).toLocaleDateString("es-ES",{month:"long"});
- const entrada=prompt("Liquidación de "+nombre+" de "+ano+" (euros). Puedes introducir 0 o una cantidad negativa:",actual===undefined?"":String(actual).replace(".",","));
- if(entrada===null)return;
+ const entrada=await k124NumericPrompt("Liquidación de "+nombre+" de "+ano+" (€)",actual===undefined?"":String(actual).replace(".",","));
+ if(entrada===null||!k124Admin)return;
  const limpio=entrada.trim().replace(/\s/g,"").replace(/\./g,"").replace(",",".");
  const valor=Number(limpio);
  if(entrada.trim()===""||!Number.isFinite(valor)){alert("Introduce una cantidad válida en euros.");return}
@@ -1438,10 +1488,10 @@ function pintarSondasInicio(){
   caja.appendChild(accion);
  }
 }
-function editarSondaInicio(i){
+async function editarSondaInicio(i){
  if(!sondasActuales||!sondasActuales[i])return;
  const tanque=sondasActuales[i];
- const entrada=prompt(`Corregir lectura del T${i+1} · ${tanque.producto}\nIntroduce los litros actuales:`,String(tanque.actual??""));
+ const entrada=await k124NumericPrompt(`Corregir lectura del T${i+1} · ${tanque.producto}\nLitros actuales`,String(tanque.actual??""),{integer:true,negative:false,min:0,max:30000});
  if(entrada===null)return;
  const limpio=entrada.trim().replace(/\s/g,"").replace(",",".");
  const valor=Number(limpio);
@@ -1557,19 +1607,19 @@ function pintarHistoricoPedidos(){
  caja.innerHTML=html;
  const selector=$("filtroHistoricoPedidos");if(selector)selector.value=mesSeleccionado;
 }
-function editarPedidoHistorico(i){
+async function editarPedidoHistorico(i){
  if(!k124Admin)return;const p=pedidosHistorico[i];if(!p)return;
  const fecha=prompt("Fecha prevista (AAAA-MM-DD):",p.fecha||"");if(fecha===null)return;
  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(fecha)){alert("Fecha no válida.");return}
- const litros=[...(p.litros||[])];for(let n=0;n<6;n++){const v=prompt("Litros del tanque "+(n+1)+":",String(litros[n]||0));if(v===null)return;const x=Number(v);if(!Number.isInteger(x)||x<0){alert("Introduce litros enteros iguales o superiores a cero.");return}litros[n]=x}
+ const litros=[...(p.litros||[])];for(let n=0;n<6;n++){const v=await k124NumericPrompt("Litros del tanque "+(n+1),String(litros[n]||0),{integer:true,negative:false});if(v===null||!k124Admin)return;const x=Number(v);if(!Number.isInteger(x)||x<0){alert("Introduce litros enteros iguales o superiores a cero.");return}litros[n]=x}
  pedidosHistorico[i]={...p,fecha,litros,modificado:new Date().toISOString()};guardarPedidosHistorico();
  if(pedidoPendiente&&pedidoPendiente.guardado===p.guardado){pedidoPendiente={...pedidoPendiente,fecha,litros};guardarPedidoPendiente();pintarPedidoPendienteVisible();actualizarEstadoPedidoGuardado()}
  pintarHistoricoPedidos();pintarPedido();
 }
-function editarDescargaHistorica(fecha){
+async function editarDescargaHistorica(fecha){
  if(!k124Admin)return;
  const anterior={...(entregasDiarias[fecha]||{})},actual={...anterior};
- for(let n=1;n<=6;n++){const v=prompt("Litros descargados en tanque "+n+" el "+fechaPedidoTextoDesde(fecha)+":",String(actual[n]??0));if(v===null)return;const x=Number(v);if(!Number.isInteger(x)||x<0){alert("Introduce litros enteros iguales o superiores a cero.");return}actual[n]=x}
+ for(let n=1;n<=6;n++){const v=await k124NumericPrompt("Litros descargados en tanque "+n+" el "+fechaPedidoTextoDesde(fecha),String(actual[n]??0),{integer:true,negative:false});if(v===null||!k124Admin)return;const x=Number(v);if(!Number.isInteger(x)||x<0){alert("Introduce litros enteros iguales o superiores a cero.");return}actual[n]=x}
  const fila=historial[fecha];
  if(fila){
   const mapa={1:"e",2:"g95",3:"e10",4:"e",5:"g98",6:"g95"};
